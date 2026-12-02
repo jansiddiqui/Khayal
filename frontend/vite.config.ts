@@ -3,13 +3,37 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
+import { createReadStream, existsSync } from "node:fs";
+import { resolve } from "node:path";
+import type { Plugin } from "vite";
+
+// Development only (face-recognition speed bench, `/__vision-bench?embedder=fp32`): the research fp32 SFace file,
+// served from the gitignored ml/vision/weights/ so it never lands in public/ or a production build.
+function visionDevModels(): Plugin {
+  const file = resolve(__dirname, "../ml/vision/weights/sface_fp32/face_recognition_sface_2021dec.onnx");
+  return {
+    name: "khayal-vision-dev-models",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/models/vision-dev/face_recognition_sface_2021dec.onnx", (_req, res) => {
+        if (!existsSync(file)) {
+          res.statusCode = 404;
+          res.end("Run python -m ml.vision.download first.");
+          return;
+        }
+        res.setHeader("Content-Type", "application/octet-stream");
+        createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
 
 // `npm run dev:https` (mode "https"): a self-signed HTTPS dev server on the local network,
 // so a phone can open it and use the microphone (browsers only allow it on secure pages).
 export default defineConfig(({ mode }) => {
   const https = mode === "https";
   return {
-    plugins: [react(), tailwindcss(), ...(https ? [basicSsl()] : [])],
+    plugins: [react(), tailwindcss(), visionDevModels(), ...(https ? [basicSsl()] : [])],
     server: {
       port: 5173,
       host: https ? true : undefined,

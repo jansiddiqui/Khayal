@@ -5,6 +5,9 @@ data/
 *.pt
 *.pth
 *.onnx
+# The two shipped face models are committed on purpose (approved; SHA-256 checked in src/vision/vision.test.ts).
+!frontend/public/models/vision/face_detection_yunet_2023mar.onnx
+!frontend/public/models/vision/face_recognition_sface_2021dec_int8.onnx
 *.ckpt
 *.h5
 
@@ -33,3 +36,12 @@ Thumbs.db
 data/pgsql/
 data/pgtest/
 data/downloads/
+
+# Face-recognition research data and weights (ml/vision; never committed)
+ml/vision/data/
+ml/vision/weights/
+ml/vision/cache/
+
+# Development-only model copies for the face speed benchmark (never committed or shipped)
+# Safety net: the fp32 bench model is served by the dev server from ml/vision/weights (vite.config.ts).
+frontend/public/models/vision-dev/

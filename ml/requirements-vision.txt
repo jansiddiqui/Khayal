@@ -1,0 +1,7 @@
+# Face-recognition reference pipeline and evaluation (ml/vision; docs/vision/design.md section 6).
+# For ml/.venv only (the research environment), never the backend: the backend only stores vectors.
+#   ml/.venv/Scripts/python -m pip install -r ml/requirements-vision.txt
+# numpy, matplotlib and pytest come from ml/requirements-dl.txt (same environment).
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+scikit-learn==1.9.1

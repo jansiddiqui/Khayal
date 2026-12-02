@@ -30,6 +30,9 @@ const FitHarness = page(() => import("./pages/FitHarness"), "FitHarness"); // TE
 const Reminders = page(() => import("./pages/patient/Reminders"), "Reminders");
 const WhoIsThis = page(() => import("./pages/patient/WhoIsThis"), "WhoIsThis");
 const Memories = page(() => import("./pages/patient/Memories"), "Memories");
+const FaceCamera = page(() => import("./pages/patient/FaceCamera"), "FaceCamera");
+// Development only: the face pipeline speed page (docs/vision/design.md 6.5); never in production builds.
+const VisionBench = import.meta.env.DEV ? page(() => import("./pages/VisionBench"), "VisionBench") : null;
 const VoiceTask = page(() => import("./pages/patient/VoiceTask"), "VoiceTask");
 
 const CaregiverDashboard = page(() => import("./pages/caregiver/Dashboard"), "CaregiverDashboard");
@@ -79,6 +82,8 @@ function AppRoutes() {
       <Route path="/patient/reminders" element={patient(<Reminders />)} />
       <Route path="/patient/who-is-this" element={patient(<WhoIsThis />)} />
       <Route path="/patient/who-is-this/memories" element={patient(<Memories />)} />
+      <Route path="/patient/who-is-this/camera" element={patient(<FaceCamera />)} />
+      {VisionBench && <Route path="/__vision-bench" element={<VisionBench />} />}
       <Route path="/patient/voice" element={patient(<VoiceTask />)} />
 
       <Route path="/caregiver" element={caregiver(<CaregiverDashboard />)} />

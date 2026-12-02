@@ -27,6 +27,7 @@ from app.models import (
     CareLink,
     Consent,
     DeviceSession,
+    FaceEmbedding,
     FamilyMember,
     GameRound,
     GameSession,
@@ -80,6 +81,7 @@ def delete_user(db: Session, user_id: int) -> None:
     db.execute(delete(Reminder).where(Reminder.patient_id == user_id))
     db.execute(delete(Alert).where(Alert.patient_id == user_id))
     db.execute(delete(PairingCode).where(or_(PairingCode.patient_id == user_id, PairingCode.created_by == user_id)))
+    db.execute(delete(FaceEmbedding).where(FaceEmbedding.patient_id == user_id))
     db.execute(delete(FamilyMember).where(FamilyMember.patient_id == user_id))
     db.execute(delete(SpeechSample).where(SpeechSample.patient_id == user_id))
     db.execute(delete(CareLink).where(or_(CareLink.caregiver_id == user_id, CareLink.patient_id == user_id)))

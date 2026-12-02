@@ -144,6 +144,21 @@ export const en = {
     turnOffDelete: "Turn off and delete",
     keepPhotos: "Keep photos",
     deletedPhotos: (n: number) => `Deleted ${n} photo(s).`,
+    face: "Face recognition (optional, separate consent)",
+    faceIntro: (name: string) =>
+      `${name} can point the phone camera at a family member and hear who it is. It is built from the family photos, on your phone and ${name}'s phone; camera pictures never leave the phone. Face data counts as sensitive: you can turn it off at any time, and it is deleted straight away.`,
+    faceNeedsPhotos: "Turn on family photos first.",
+    faceConfirmTitle: "Before turning on face recognition, please confirm:",
+    faceConfirmMembers: "The family members whose photos are used know about this and agreed.",
+    faceConfirmMinors: "For anyone under 18 in the photos, a parent or guardian agreed.",
+    faceTurnOn: "Turn on face recognition",
+    faceOff: (name: string, count: number) =>
+      count > 0
+        ? `Turning this off deletes the face data of ${count} photo${count === 1 ? "" : "s"} straight away. The photos themselves stay. "Use camera" goes away for ${name}.`
+        : `Turning this off withdraws the consent. "Use camera" goes away for ${name}.`,
+    faceKeep: "Keep it on",
+    faceDeleted: (count: number) => `Face data of ${count} photo${count === 1 ? "" : "s"} deleted.`,
+    faceNowOn: "Face recognition is on. Next, on the family page, choose \"Update face data\".",
     research: "Research (optional, separate consent)",
     researchText:
       "Use my family's anonymised data for research: game results and reminder ticks, under a random ID, " +
@@ -356,6 +371,21 @@ export const hi: typeof en = {
     turnOffDelete: "बंद करें और हटाएँ",
     keepPhotos: "फ़ोटो रहने दें",
     deletedPhotos: (n: number) => `${n} फ़ोटो हटाई गईं।`,
+    face: "चेहरा पहचानना (अपनी मर्ज़ी से, अलग सहमति)",
+    faceIntro: (name: string) =>
+      `${name} फ़ोन का कैमरा परिवार के किसी सदस्य की ओर करके सुन सकते हैं कि वे कौन हैं। यह परिवार की फ़ोटो से, आपके और ${name} के फ़ोन पर बनता है; कैमरे की तस्वीरें फ़ोन से बाहर नहीं जातीं। चेहरे का डेटा संवेदनशील माना जाता है: आप इसे कभी भी बंद कर सकते हैं, और यह तुरंत हटा दिया जाता है।`,
+    faceNeedsPhotos: "पहले परिवार की फ़ोटो चालू करें।",
+    faceConfirmTitle: "चेहरा पहचानना चालू करने से पहले, कृपया पक्का करें:",
+    faceConfirmMembers: "जिन परिवार वालों की फ़ोटो इस्तेमाल होंगी, उन्हें इसके बारे में पता है और वे राज़ी हैं।",
+    faceConfirmMinors: "फ़ोटो में 18 साल से कम उम्र के हर व्यक्ति के लिए, माता-पिता या अभिभावक राज़ी हैं।",
+    faceTurnOn: "चेहरा पहचानना चालू करें",
+    faceOff: (name: string, count: number) =>
+      count > 0
+        ? `इसे बंद करने से ${count} फ़ोटो का चेहरे का डेटा तुरंत हट जाएगा। फ़ोटो वैसी ही रहेंगी। ${name} के लिए "कैमरा चलाएँ" हट जाएगा।`
+        : `इसे बंद करने से सहमति वापस हो जाएगी। ${name} के लिए "कैमरा चलाएँ" हट जाएगा।`,
+    faceKeep: "चालू रहने दें",
+    faceDeleted: (count: number) => `${count} फ़ोटो का चेहरे का डेटा हटा दिया गया।`,
+    faceNowOn: "चेहरा पहचानना चालू है। अब परिवार वाले पेज पर \"चेहरे का डेटा अपडेट करें\" चुनें।",
     research: "रिसर्च (अपनी मर्ज़ी से, अलग सहमति)",
     researchText:
       "मेरे परिवार का बिना पहचान वाला डेटा रिसर्च में इस्तेमाल करें: खेलों के नतीजे और रिमाइंडर के टिक, एक अनजान ID के साथ, " +

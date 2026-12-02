@@ -165,6 +165,30 @@ short note). Re-running the script keeps the status cells. Text in `{curly brack
 | `whoIsThis.relationNames.wife` | Wife | पत्नी | <span dir="rtl">بیوی</span> | draft | draft |
 | `whoIsThis.relationNames.husband` | Husband | पति | <span dir="rtl">شوہر</span> | draft | draft |
 | `whoIsThis.relationNames.friend` | Friend | दोस्त | <span dir="rtl">دوست</span> | draft | draft |
+| `whoIsThis.camera.use` | Use camera | कैमरा चलाएँ | <span dir="rtl">کیمرا چلائیں</span> | draft | draft |
+| `whoIsThis.camera.title` | Who is this? | ये कौन हैं? | <span dir="rtl">یہ کون ہیں؟</span> | draft | draft |
+| `whoIsThis.camera.intro` | Point the camera at one person's face. I'll tell you who it is. | कैमरा किसी एक इंसान के चेहरे की ओर कीजिए, फिर सुनिए कि ये कौन हैं। | <span dir="rtl">کیمرا کسی ایک انسان کے چہرے کی طرف کیجیے، پھر سنیے کہ یہ کون ہیں۔</span> | draft | draft |
+| `whoIsThis.camera.getting` | Getting the camera ready… {percent}% | कैमरा तैयार हो रहा है… {percent}% | <span dir="rtl">کیمرا تیار ہو رہا ہے… {percent}%</span> | draft | draft |
+| `whoIsThis.camera.firstTime` | This takes a minute the first time. | पहली बार इसमें एक मिनट लगता है। | <span dir="rtl">پہلی بار اس میں ایک منٹ لگتا ہے۔</span> | draft | draft |
+| `whoIsThis.camera.start` | Start the camera | कैमरा शुरू करें | <span dir="rtl">کیمرا شروع کریں</span> | draft | draft |
+| `whoIsThis.camera.searching` | Point the camera at one face. | कैमरा किसी एक चेहरे की ओर कीजिए। | <span dir="rtl">کیمرا کسی ایک چہرے کی طرف کیجیے۔</span> | draft | draft |
+| `whoIsThis.camera.oneFace` | Please show one face at a time. | एक बार में एक ही चेहरा दिखाइए। | <span dir="rtl">ایک وقت میں ایک ہی چہرہ دکھائیے۔</span> | draft | draft |
+| `whoIsThis.camera.closer` | Move a little closer. | थोड़ा पास आइए। | <span dir="rtl">تھوڑا پاس آئیے۔</span> | draft | draft |
+| `whoIsThis.camera.moreLight` | A little more light, please. | थोड़ी और रोशनी चाहिए। | <span dir="rtl">تھوڑی اور روشنی چاہیے۔</span> | draft | draft |
+| `whoIsThis.camera.lessLight` | A little less light, please. | रोशनी थोड़ी कम कीजिए। | <span dir="rtl">روشنی تھوڑی کم کیجیے۔</span> | draft | draft |
+| `whoIsThis.camera.holdStill` | Hold still for a moment. | एक पल रुके रहिए। | <span dir="rtl">ایک پل رکے رہیے۔</span> | draft | draft |
+| `whoIsThis.camera.lookAtCamera` | Ask them to look at the camera. | उनसे कहिए कि कैमरे की ओर देखें। | <span dir="rtl">ان سے کہیے کہ کیمرے کی طرف دیکھیں۔</span> | draft | draft |
+| `whoIsThis.camera.looking` | Looking… | पहचानने की कोशिश… | <span dir="rtl">پہچاننے کی کوشش…</span> | draft | draft |
+| `whoIsThis.camera.notSure` | I'm not sure who this is. Try again, a little closer. | मुझे पक्का नहीं पता कि ये कौन हैं। थोड़ा पास से फिर कोशिश कीजिए। | <span dir="rtl">مجھے پکا نہیں پتا کہ یہ کون ہیں۔ تھوڑا پاس سے پھر کوشش کیجیے۔</span> | draft | draft |
+| `whoIsThis.camera.lookAtPhotos` | You can also look at the family photos. | आप परिवार की तस्वीरें भी देख सकते हैं। | <span dir="rtl">آپ گھر والوں کی تصویریں بھی دیکھ سکتے ہیں۔</span> | draft | draft |
+| `whoIsThis.camera.again` | Again | फिर से | <span dir="rtl">پھر سے</span> | draft | draft |
+| `whoIsThis.camera.turn` | Turn camera around | कैमरा पलटें | <span dir="rtl">کیمرا پلٹیں</span> | draft | draft |
+| `whoIsThis.camera.back` | Back to the photos | तस्वीरों पर वापस | <span dir="rtl">تصویروں پر واپس</span> | draft | draft |
+| `whoIsThis.camera.cameraView` | Camera view | कैमरे का दृश्य | <span dir="rtl">کیمرے کا منظر</span> | draft | draft |
+| `whoIsThis.camera.noCamera` | The camera can't be used on this phone. You can still look at the family photos. | इस फ़ोन पर कैमरा नहीं चल सकता। आप परिवार की तस्वीरें फिर भी देख सकते हैं। | <span dir="rtl">اس فون پر کیمرا نہیں چل سکتا۔ آپ گھر والوں کی تصویریں پھر بھی دیکھ سکتے ہیں۔</span> | draft | draft |
+| `whoIsThis.camera.denied` | The camera is not allowed for Khayal. You can still look at the family photos. | ख़याल को कैमरे की इजाज़त नहीं है। आप परिवार की तस्वीरें फिर भी देख सकते हैं। | <span dir="rtl">خیال کو کیمرے کی اجازت نہیں ہے۔ آپ گھر والوں کی تصویریں پھر بھی دیکھ سکتے ہیں۔</span> | draft | draft |
+| `whoIsThis.camera.loadFailed` | We could not get the camera ready just now. Let's try again. | अभी कैमरा तैयार नहीं हो पाया। चलिए, फिर से कोशिश करते हैं। | <span dir="rtl">ابھی کیمرا تیار نہیں ہو پایا۔ چلیے، پھر سے کوشش کرتے ہیں۔</span> | draft | draft |
+| `whoIsThis.camera.retry` | Try again | फिर से करें | <span dir="rtl">پھر سے کریں</span> | draft | draft |
 
 ## Memories
 
@@ -670,6 +694,7 @@ Account (apart from its language choice), admin and sign-in stay English for now
 | `cg.common.consents.voice` | Voice task | आवाज़ वाला काम | draft |
 | `cg.common.consents.elder_on_behalf` | Using Khayal | ख़याल का इस्तेमाल | draft |
 | `cg.common.consents.research` | Research | रिसर्च | draft |
+| `cg.common.consents.face` | Face recognition | चेहरा पहचानना | draft |
 | `cg.common.languages.en` | English | English | draft |
 | `cg.common.languages.hi` | हिन्दी | हिन्दी | draft |
 | `cg.common.languages.ur` | اردو | اردو | draft |
@@ -986,6 +1011,17 @@ Account (apart from its language choice), admin and sign-in stay English for now
 | `cg.elderPanels.privacy.turnOffDelete` | Turn off and delete | बंद करें और हटाएँ | draft |
 | `cg.elderPanels.privacy.keepPhotos` | Keep photos | फ़ोटो रहने दें | draft |
 | `cg.elderPanels.privacy.deletedPhotos` | Deleted 2 photo(s). | 2 फ़ोटो हटाई गईं। | draft |
+| `cg.elderPanels.privacy.face` | Face recognition (optional, separate consent) | चेहरा पहचानना (अपनी मर्ज़ी से, अलग सहमति) | draft |
+| `cg.elderPanels.privacy.faceIntro` | {name} can point the phone camera at a family member and hear who it is. It is built from the family photos, on your phone and {name}'s phone; camera pictures never leave the phone. Face data counts as sensitive: you can turn it off at any time, and it is deleted straight away. | {name} फ़ोन का कैमरा परिवार के किसी सदस्य की ओर करके सुन सकते हैं कि वे कौन हैं। यह परिवार की फ़ोटो से, आपके और {name} के फ़ोन पर बनता है; कैमरे की तस्वीरें फ़ोन से बाहर नहीं जातीं। चेहरे का डेटा संवेदनशील माना जाता है: आप इसे कभी भी बंद कर सकते हैं, और यह तुरंत हटा दिया जाता है। | draft |
+| `cg.elderPanels.privacy.faceNeedsPhotos` | Turn on family photos first. | पहले परिवार की फ़ोटो चालू करें। | draft |
+| `cg.elderPanels.privacy.faceConfirmTitle` | Before turning on face recognition, please confirm: | चेहरा पहचानना चालू करने से पहले, कृपया पक्का करें: | draft |
+| `cg.elderPanels.privacy.faceConfirmMembers` | The family members whose photos are used know about this and agreed. | जिन परिवार वालों की फ़ोटो इस्तेमाल होंगी, उन्हें इसके बारे में पता है और वे राज़ी हैं। | draft |
+| `cg.elderPanels.privacy.faceConfirmMinors` | For anyone under 18 in the photos, a parent or guardian agreed. | फ़ोटो में 18 साल से कम उम्र के हर व्यक्ति के लिए, माता-पिता या अभिभावक राज़ी हैं। | draft |
+| `cg.elderPanels.privacy.faceTurnOn` | Turn on face recognition | चेहरा पहचानना चालू करें | draft |
+| `cg.elderPanels.privacy.faceOff` | Turning this off withdraws the consent. "Use camera" goes away for {name}. | इसे बंद करने से सहमति वापस हो जाएगी। {name} के लिए "कैमरा चलाएँ" हट जाएगा। | draft |
+| `cg.elderPanels.privacy.faceKeep` | Keep it on | चालू रहने दें | draft |
+| `cg.elderPanels.privacy.faceDeleted` | Face data of {count} photos deleted. | {count} फ़ोटो का चेहरे का डेटा हटा दिया गया। | draft |
+| `cg.elderPanels.privacy.faceNowOn` | Face recognition is on. Next, on the family page, choose "Update face data". | चेहरा पहचानना चालू है। अब परिवार वाले पेज पर "चेहरे का डेटा अपडेट करें" चुनें। | draft |
 | `cg.elderPanels.privacy.research` | Research (optional, separate consent) | रिसर्च (अपनी मर्ज़ी से, अलग सहमति) | draft |
 | `cg.elderPanels.privacy.researchText` | Use my family's anonymised data for research: game results and reminder ticks, under a random ID, with no names, photos, recordings or cities. You can withdraw at any time; exports made before you withdraw can't be called back. | मेरे परिवार का बिना पहचान वाला डेटा रिसर्च में इस्तेमाल करें: खेलों के नतीजे और रिमाइंडर के टिक, एक अनजान ID के साथ, बिना नाम, फ़ोटो, रिकॉर्डिंग या शहर के। आप कभी भी सहमति वापस ले सकते हैं; वापस लेने से पहले निकाले गए डेटा को वापस नहीं बुलाया जा सकता। | draft |
 | `cg.elderPanels.privacy.researchOn` | Thank you. Research use is on. | शुक्रिया। रिसर्च में इस्तेमाल चालू है। | draft |
@@ -1238,6 +1274,23 @@ Account (apart from its language choice), admin and sign-in stay English for now
 | `cg.family.member.addFailed` | Could not add the person. Try again. | यह व्यक्ति नहीं जुड़ पाया। फिर से कोशिश करें। | draft |
 | `cg.family.member.deleted` | {name} deleted, with {photos} photos. | {name} हटा दिए गए, {photos} फ़ोटो के साथ। | draft |
 | `cg.family.member.deleteFailed` | Could not delete {name}. They are back in the list. | {name} को हटाया नहीं जा सका। वे फिर से सूची में हैं। | draft |
+| `cg.family.faces.title` | Face recognition | चेहरा पहचानना | draft |
+| `cg.family.faces.intro` | Clear photos with one face are used for "Use camera" on the elder's phone. Only the face data is stored; the photos stay where they are. | एक चेहरे वाली साफ़ फ़ोटो बुज़ुर्ग के फ़ोन पर "कैमरा चलाएँ" के लिए इस्तेमाल होती हैं। सिर्फ़ चेहरे का डेटा रखा जाता है; फ़ोटो जहाँ हैं, वहीं रहती हैं। | draft |
+| `cg.family.faces.update` | Update face data | चेहरे का डेटा अपडेट करें | draft |
+| `cg.family.faces.updating` | Reading faces… {percent}% | चेहरे पढ़े जा रहे हैं… {percent}% | draft |
+| `cg.family.faces.done` | Face data updated. | चेहरे का डेटा अपडेट हो गया। | draft |
+| `cg.family.faces.failed` | Could not read the faces just now. Please try again. | अभी चेहरे नहीं पढ़े जा सके। फिर से कोशिश करें। | draft |
+| `cg.family.faces.used` | Used for the camera | कैमरे के लिए इस्तेमाल | draft |
+| `cg.family.faces.notUsed` | Not used for the camera | कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.group` | Group photo: not used for the camera | ग्रुप फ़ोटो: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.none` | No clear face found: not used for the camera | कोई साफ़ चेहरा नहीं मिला: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.small` | Face too small: not used for the camera | चेहरा बहुत छोटा: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.dark` | Too dark: not used for the camera | बहुत अँधेरा: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.bright` | Too bright: not used for the camera | बहुत ज़्यादा रोशनी: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.blurry` | A bit blurry: not used for the camera | थोड़ी धुंधली: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.turned` | Face turned away: not used for the camera | चेहरा दूसरी ओर: कैमरे के लिए इस्तेमाल नहीं | draft |
+| `cg.family.faces.count` | 2 clear photos for the camera | कैमरे के लिए 2 साफ़ फ़ोटो | draft |
+| `cg.family.faces.addMore` | Add 2 more clear photos of {name}'s face for the camera. | कैमरे के लिए {name} के चेहरे की 2 और साफ़ फ़ोटो जोड़ें। | draft |
 | `cg.family.ui.loading` | Loading | लोड हो रहा है | draft |
 
 ## Caregiver: Memory book
@@ -1449,4 +1502,4 @@ Account (apart from its language choice), admin and sign-in stay English for now
 The demo, sign-in and sign-up stay English: they are for family members. Pairing is in the elder's language when it is opened
 from the family's link or QR code (?lang=), and English otherwise. Keys: `demo.*`, `login.*`, `register.*`.
 
-453 patient strings and 826 caregiver strings to review.
+477 patient strings and 855 caregiver strings to review.
