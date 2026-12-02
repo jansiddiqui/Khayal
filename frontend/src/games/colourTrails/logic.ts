@@ -49,7 +49,20 @@ export function markFor(n: number, part: 1 | 2): Mark {
 
 /** Grid columns for a board of `count` marks on a phone held upright. */
 export function columnsFor(count: number): number {
-  return count <= 4 ? 2 : count <= 12 ? 3 : 4;
+  return count <= 4 ? 2 : count <= 12 ? 3 : count <= 16 ? 4 : 5;
+}
+
+/** How far a mark may move from its cell's centre, as a share of the cell (fit-667): less as the
+ *  board fills, none from 17 marks (5 columns of 67px cells on a 375px phone for 60px marks). */
+export function jitterFor(count: number): number {
+  return count <= 9 ? 0.16 : count <= 16 ? 0.08 : 0;
+}
+
+/** The board's smallest height in rem: 3.2rem (64px) per row for the 3rem marks, plus room for the
+ *  jitter, so two marks never touch however short the screen. */
+export function boardMinRem(count: number): number {
+  const rows = Math.ceil(count / columnsFor(count));
+  return (rows * 3.2) / (1 - jitterFor(count));
 }
 
 /**
@@ -75,7 +88,7 @@ export function buildTrail(config: TrailConfig, rng: Rng): TrailItem[] {
     const cell = cells[i]!;
     const col = cell % cols;
     const row = Math.floor(cell / cols);
-    const jitter = () => (rng() - 0.5) * 0.16;
+    const jitter = () => (rng() - 0.5) * jitterFor(specs.length);
     return {
       id: i,
       ...spec,

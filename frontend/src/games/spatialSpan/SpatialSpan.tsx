@@ -1,5 +1,5 @@
 import { Grid3x3 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { copy } from "../../copy";
 import { useSpeakOnChange } from "../../readAloud/ReadAloudContext";
 import { useFeedback } from "../../ui/feedback";
@@ -95,18 +95,28 @@ export function SpatialSpanRound({ level, practice = false, onComplete, rng = Ma
   useSpeakOnChange(prompt);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <QuestionRow spoken={prompt}>
-        <p className="text-2xl" aria-live="polite">
-          {prompt}
+        {/* fit-667: the count follows the instruction on its line when there is room. */}
+        <p className="text-2xl">
+          <span aria-live="polite">{prompt}</span>
+          {mode === "yourTurn" && (
+            <>
+              {" "}
+              <span className="inline-block text-xl font-semibold text-brand-dark" aria-live="polite">
+                {copy.games.sequenceRecall.tapsOf(taps, order.length)}
+              </span>
+            </>
+          )}
         </p>
-        {mode === "yourTurn" && (
-          <p className="mt-1 text-xl font-semibold text-brand-dark" aria-live="polite">
-            {copy.games.sequenceRecall.tapsOf(taps, order.length)}
-          </p>
-        )}
       </QuestionRow>
-      <div className="mx-auto grid w-full max-w-[22rem] grid-cols-3 gap-3">
+      {/* fit-667: the squares take the space left on screen: as big as fits, at most 7rem, never under
+          64px. */}
+      <div className="flex min-h-[calc(3*64px+1.5rem)] flex-1 items-center justify-center [container-type:size]">
+      <div
+        className="grid grid-cols-3 gap-3"
+        style={{ "--sq": "clamp(64px, min((100cqw - 1.5rem) / 3, (100cqh - 1.5rem) / 3), 7rem)", gridTemplateColumns: "repeat(3, var(--sq))" } as CSSProperties}
+      >
         {Array.from({ length: SQUARES }, (_, square) => {
           const isLit = lit === square;
           return (
@@ -117,7 +127,7 @@ export function SpatialSpanRound({ level, practice = false, onComplete, rng = Ma
               disabled={mode !== "yourTurn"}
               data-lit={isLit}
               aria-label={t.square(square + 1)}
-              className={`relative aspect-square min-h-[64px] touch-manipulation overflow-hidden rounded-2xl border-8 transition-transform duration-150 ease-calm active:scale-[0.96] motion-reduce:active:scale-100 ${
+              className={`relative size-[var(--sq)] touch-manipulation overflow-hidden rounded-2xl border-8 transition-transform duration-150 ease-calm active:scale-[0.96] motion-reduce:active:scale-100 ${
                 isLit ? "scale-105 border-accent-strong bg-accent shadow-lg" : "border-transparent bg-brand"
               }`}
             >
@@ -126,6 +136,7 @@ export function SpatialSpanRound({ level, practice = false, onComplete, rng = Ma
             </button>
           );
         })}
+      </div>
       </div>
       <HintButton used={plays > 1} available={mode === "yourTurn"} onUse={() => {
         setPlays((n) => n + 1);

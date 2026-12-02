@@ -26,7 +26,6 @@ const Games = page(() => import("./pages/patient/Games"), "Games");
 const MoreGames = page(() => import("./pages/patient/MoreGames"), "MoreGames");
 const OtherGames = page(() => import("./pages/patient/MoreGames"), "OtherGames");
 const PlayGame = page(() => import("./pages/patient/PlayGame"), "PlayGame");
-const FitHarness = page(() => import("./pages/FitHarness"), "FitHarness"); // TEMPORARY fit-667
 const Reminders = page(() => import("./pages/patient/Reminders"), "Reminders");
 const WhoIsThis = page(() => import("./pages/patient/WhoIsThis"), "WhoIsThis");
 const Memories = page(() => import("./pages/patient/Memories"), "Memories");
@@ -63,7 +62,6 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/pair" element={<PairDevice />} />
-      <Route path="/__fit" element={<FitHarness />} /> {/* TEMPORARY fit-667 */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<InviteOnlyPage />} />
       <Route path="/setup" element={<AdminSetupPage />} />

@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Check, Eye, Star } from "lucide-react";
 import { rememberRound } from "./delayed";
 import { WordRecallDemo } from "../tutorial/demos";
 import { motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BigButton } from "../../components/BigButton";
 import { copy } from "../../copy";
 import { useReadAloud, useSpeakOnChange } from "../../readAloud/ReadAloudContext";
@@ -173,12 +173,20 @@ export function WordRecallRound({ level, onComplete, rng = Math.random }: RoundP
   // At most 12 words (6 rows of 2) fit with Done on a phone; more would need 3 narrower columns.
   const wide = round.options.length > 12;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <p className="text-xl">{copy.games.wordRecall.choose}</p>
-      {/* Up to 12 words, each at least 64px tall, so the whole list and Done fit on a phone screen. */}
+      {/* Up to 12 words, each at least 64px tall, so the whole list and Done fit on a phone screen.
+          fit-667: on short phones (under 700px tall) 12 words take 3 columns of 4 rows at 20px; in 2
+          columns their 6 rows would run under the buttons. */}
       <div
+        data-pick-list
         className={`grid min-h-0 flex-1 gap-[6px] ${wide ? "grid-cols-3" : "grid-cols-2"}`}
-        style={{ gridTemplateRows: `repeat(${Math.ceil(round.options.length / (wide ? 3 : 2))}, minmax(64px, 5rem))` }}
+        style={
+          {
+            "--rows": Math.ceil(round.options.length / (wide ? 3 : 2)),
+            "--rows-short": Math.ceil(round.options.length / 3),
+          } as CSSProperties
+        }
       >
         {round.options.map((word) => {
           const on = picked.has(word);
@@ -193,7 +201,7 @@ export function WordRecallRound({ level, onComplete, rng = Math.random }: RoundP
               }}
               className={
                 "flex min-h-[64px] items-center justify-center gap-1 rounded-2xl border-4 px-1 font-semibold " + pressable + " " +
-                (wide ? "text-base " : "text-2xl ") +
+                (wide ? "text-base " : "text-2xl short-phone:text-base ") +
                 (on ? "border-calm bg-calm-soft text-ink" : "border-line-strong bg-surface text-ink hover:bg-sunken")
               }
             >

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { copy } from "../../copy";
 import { ColourTrailsRound } from "./ColourTrails";
-import { buildTrail, markFor, medianGap, trailConfig } from "./logic";
+import { boardMinRem, buildTrail, markFor, medianGap, trailConfig } from "./logic";
 
 const t = copy.games.colourTrails;
 const rng = () => 0.42;
@@ -35,6 +35,26 @@ describe("Join in order logic", () => {
         expect(i.x).toBeLessThan(100);
         expect(i.y).toBeGreaterThan(0);
         expect(i.y).toBeLessThan(100);
+      }
+    }
+  });
+
+  it("never lets two marks touch on the smallest board (fit-667: 335px wide, its minimum height)", () => {
+    const REM = 20; // the patient side's root size
+    const MARK = 3 * REM;
+    for (let level = 1; level <= 10; level++) {
+      for (const r of [0, 0.999, Math.random]) {
+        const items = buildTrail(trailConfig(level), typeof r === "number" ? () => r : r);
+        const w = 335;
+        const h = boardMinRem(items.length) * REM;
+        for (const a of items)
+          for (const b of items) {
+            if (a.id >= b.id) continue;
+            const dx = Math.abs(a.x - b.x) * (w / 100);
+            const dy = Math.abs(a.y - b.y) * (h / 100);
+            // Square marks: apart in at least one direction by a full mark.
+            expect(Math.max(dx, dy)).toBeGreaterThanOrEqual(MARK);
+          }
       }
     }
   });
