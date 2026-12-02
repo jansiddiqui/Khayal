@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.models import FamilyMember
-from app.services import storage
+from app.services import faces, storage
 
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 # Public demo: the stored (resized) photo may be at most this big.
@@ -140,12 +140,14 @@ def remove_photo(db: Session, member: FamilyMember, photo_id: str) -> bool:
     if not _PHOTO_ID.match(photo_id) or f"{photo_id}.jpg" not in member.photo_paths:
         return False
     storage.get().delete(db, photo_key(member.patient_id, f"{photo_id}.jpg"))
+    faces.delete_for_photo(db, member.id, f"{photo_id}.jpg")
     member.photo_paths = [p for p in member.photo_paths if p != f"{photo_id}.jpg"]
     db.commit()
     return True
 
 
 def delete_member(db: Session, member: FamilyMember) -> None:
+    faces.delete_for_member(db, member.id)
     for name in member.photo_paths:
         storage.get().delete(db, photo_key(member.patient_id, name))
     db.delete(member)

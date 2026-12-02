@@ -28,7 +28,7 @@ from app.models import (
     SpeechSample,
     User,
 )
-from app.services import care, consent, family, memories, speech, storage
+from app.services import care, consent, faces, family, memories, speech, storage
 
 
 def _plain(value: Any) -> Any:
@@ -87,6 +87,10 @@ def build(db: Session, user: User, now: datetime) -> bytes:
                 "mood": [_row(m) for m in db.scalars(select(MoodCheckin).where(MoodCheckin.patient_id == elder.id))],
                 "memory_book": [_row(m) for m in db.scalars(select(MemoryEntry).where(MemoryEntry.patient_id == elder.id))],
                 "settings_changes": [_row(e) for e in db.scalars(select(PatientEvent).where(PatientEvent.patient_id == elder.id))],
+                # Family face recognition: one row per usable photo, the face as numbers (not a picture).
+                "face_embeddings": [
+                    {**_row(f, skip=("vector",)), "vector": faces.unpack(f.vector)} for f in faces.rows_for(db, elder.id)
+                ],
             }
             data["elders"].append(entry)
             for m in members:

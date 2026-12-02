@@ -124,6 +124,8 @@ export interface User {
   has_photo?: boolean;
   /** Caregivers only: may open the admin page. */
   is_admin?: boolean;
+  /** Patients only: family face recognition ("Use camera" on "Who is this?") is on. */
+  face_enabled?: boolean;
 }
 
 export interface TokenResponse {
@@ -146,6 +148,8 @@ export interface Patient {
   voice_consent_at: string | null;
   photos_enabled: boolean;
   has_photo: boolean;
+  /** Family face recognition is on (its own opt-in, only with photos on). */
+  face_enabled?: boolean;
   /** The elder's app language and what read-aloud found on their device (Round 2 batch 5). */
   language?: string;
   voice_check?: VoiceCheck | null;
@@ -368,8 +372,14 @@ export async function listElderConsents(patientId: number): Promise<ConsentRecor
 
 /** Opt in to, or withdraw, family photos, voice recordings or research use. Withdrawing photos or
  * voice deletes that data; withdrawing research leaves the elder out of later research exports. */
-export async function setElderConsent(patientId: number, kind: "photos" | "voice" | "research", granted: boolean): Promise<{ patient: Patient; deleted: number }> {
-  const { data } = await api.post<{ patient: Patient; deleted: number }>(`/patients/${patientId}/consents`, { kind, granted });
+export async function setElderConsent(
+  patientId: number,
+  kind: "photos" | "voice" | "research" | "face",
+  granted: boolean,
+  /** Face recognition only, when turning it on: both confirmations (DPDP Act 2023). */
+  confirm?: { members_agreed: boolean; guardian_for_minors: boolean },
+): Promise<{ patient: Patient; deleted: number }> {
+  const { data } = await api.post<{ patient: Patient; deleted: number }>(`/patients/${patientId}/consents`, { kind, granted, ...confirm });
   return data;
 }
 
@@ -1331,3 +1341,44 @@ export async function setMemoryVoice(patientId: number, id: number, audio: Blob,
 export async function removeMemoryVoice(patientId: number, id: number): Promise<Memory> {
   return (await api.delete<Memory>(`/patients/${patientId}/memories/${id}/voice`)).data;
 }
+
+// --- family face recognition (face-recognition; docs/vision/design.md) ---------------------
+
+export interface FaceRow {
+  member_id: number;
+  /** Photo id, as in the family photo URLs. */
+  photo: string;
+  model: string;
+  quality: Record<string, number | string | boolean> | null;
+  created_at: string;
+}
+
+export interface FaceUpload {
+  photo: string;
+  vector: number[];
+  quality?: Record<string, number | string | boolean>;
+}
+
+/** Which family photos are used for the camera (no vectors). */
+export async function listFaces(patientId: number): Promise<FaceRow[]> {
+  const { data } = await api.get<FaceRow[]>(`/patients/${patientId}/faces`);
+  return data;
+}
+
+/** Replace one person's faces with what this browser found in their usable photos. */
+export async function putMemberFaces(patientId: number, memberId: number, model: string, faces: FaceUpload[]): Promise<FaceRow[]> {
+  const { data } = await api.put<FaceRow[]>(`/patients/${patientId}/family/${memberId}/faces`, { model, faces });
+  return data;
+}
+
+export interface MyFaces {
+  enabled: boolean;
+  people: { member_id: number; name: string; relation: string; faces: { model: string; vector: number[] }[] }[];
+}
+
+/** The elder's phone: who it can recognise. */
+export async function getMyFaces(): Promise<MyFaces> {
+  const { data } = await api.get<MyFaces>("/me/faces");
+  return data;
+}
+

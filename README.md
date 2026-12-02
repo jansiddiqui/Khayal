@@ -355,6 +355,17 @@ Migration 0014 adds the `system_state`, `feedback` and `admin_log` tables. Back 
   - Needs the photos opt-in (and the voice opt-in for voice notes); withdrawing deletes them.
 - **Migration:** 0015 (`mood_checkins`, `memory_entries`). Back up `data/khayal.db`, then run `alembic upgrade head`.
 
+## Family face recognition (face-recognition)
+
+- **Turning it on:** the elder's page → privacy section → "Face recognition". It is a separate opt-in that needs
+  photos on and two confirmations. Then use "Update face data" on the family page.
+- **The elder:** "Who is this?" → "Use camera". Models run in the browser (YuNet + SFace through `onnxruntime-web`),
+  loaded on first use and cached. Camera pictures never leave the phone.
+- **Code:** `frontend/src/vision/` (pipeline, matching, enrolment), `backend/app/services/faces.py` (vectors only),
+  migration 0018.
+- **Evaluation:** `ml/vision/` (run from `ml/.venv` with `ml/requirements-vision.txt`). Results in
+  `ml/results/face_eval.md` and `ml/results/face_speed.md`; screenshots in `docs/vision/screens/`.
+
 ## Pairing a phone (pair-entry)
 
 - Landing page: "Pair a phone" in the header (every width) and "I have a code" in the hero, both to `/pair`.

@@ -1,6 +1,6 @@
 # Family face recognition for "Who is this?": design (Step 1)
 
-Branch `face-recognition`. Status: **design for review, nothing built yet.** CSE471 computer-vision module.
+Branch `face-recognition`. Status: **approved and built (Step 2)**; see "Built" at the end for what changed from this design. CSE471 computer-vision module.
 
 Goal: the elder points the phone camera at a family member and hears "This is Rahul, your grandson."
 It is built only from the family photos caregivers already upload, and **it never says a wrong name**.
@@ -321,3 +321,31 @@ Notes:
 4. **Research-only references:** OK to evaluate EdgeFace / FaceNet in `ml/` only, clearly labelled
    as never shipped?
 5. **Minors' consent:** OK to add the "parent or guardian agreed for anyone under 18" confirmation?
+
+---
+
+## Built (Step 2): what changed from the design
+
+Approved answers:
+1. YuNet + SFace through onnxruntime-web only.
+2. The dependencies were approved, and the two shipped model files are committed with their licences and a
+   SHA-256 test.
+3. RFW was requested by Jan; until it arrives, the fairness check is a limitation.
+4. Non-commercial models stay in `ml/` only.
+5. The minors' confirmation was added.
+
+Changes from the design:
+- **YuNet's input is fixed at 640×640** (onnxruntime refuses other sizes), not "320 px on the long side". The
+  picture is scaled to at most 640 and drawn at the top left of a black 640×640 frame, as OpenCV does. Detection
+  therefore costs the same for any camera size.
+- **Thresholds** from the evaluation: T = 0.495, m = 0.18, 3 of the last 4 good frames.
+  - Frame checks: eye distance ≥ 18 px, sharpness ≥ 29, brightness 13–215, |yaw| ≤ 0.29, pitch 0.51–0.64.
+  - Enrolment checks: ≥ 40 px, ≥ 37, 41–215, ≤ 0.29, 0.52–0.64.
+  - The pose limits come from mostly frontal LFW faces; re-check them with real camera frames in the pilot.
+- **Speed** (`ml/results/face_speed.md`): SFace int8 is about 5× slower than fp32 in onnxruntime-web. On the 6×
+  throttled phone profile, one frame takes about 8.6 s (int8) vs 2.3 s (fp32). Switching to fp32 (38.7 MB) is an
+  open decision.
+- **Look-alike relatives** (brothers in LFW) cause most of the remaining false accepts when only one of them is
+  enrolled. The caregiver page encourages enrolling everyone who visits often, so look-alikes compete with each
+  other and the margin gives "not sure".
+

@@ -1,4 +1,4 @@
-import { ArrowLeft, ImagePlus, Images, Pencil, Trash2, UserPlus, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Images, Pencil, ScanFace, Trash2, UserPlus, X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useMemo, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
@@ -27,6 +27,8 @@ import { EmptyState } from "../../ui/States";
 import { useToast } from "../../ui/Toast";
 import { useUndoable } from "../../ui/undo";
 import { describeError, t } from "../../t";
+import { enrolMember, type PhotoVerdict } from "../../vision/enrol";
+import { listFaces, type FaceRow } from "../../api/client";
 
 const f = t.family;
 
@@ -327,18 +329,39 @@ function QueuedPhotos({ files, onRemove }: { files: File[]; onRemove: (index: nu
   );
 }
 
+/** Under each photo when face recognition is on (face-recognition): used, or why not. */
+function faceNote(verdict: PhotoVerdict | undefined, used: boolean): string {
+  const F = f.faces;
+  if (used) return F.used;
+  if (!verdict) return F.notUsed;
+  if (verdict.kind === "group") return F.group;
+  if (verdict.kind === "none") return F.none;
+  if (verdict.kind === "poor") return F[verdict.problem];
+  return F.used;
+}
+
+/** Face recognition on: what the camera can use, per person (null while it is off). */
+export interface FaceState {
+  rows: FaceRow[];
+  verdicts: Record<string, PhotoVerdict>;
+  /** Read this person's photos again (after an upload). */
+  reread: (member: FamilyMember) => void;
+}
+
 function MemberCard({
   patientId,
   patientFirstName,
   photosOn,
   member,
   onDelete,
+  face,
 }: {
   patientId: number;
   patientFirstName: string;
   photosOn: boolean;
   member: FamilyMember;
   onDelete: (member: FamilyMember) => void;
+  face: FaceState | null;
 }) {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -346,7 +369,21 @@ function MemberCard({
   const [editing, setEditing] = useState(false);
   const key = ["family", patientId] as const;
   const refresh = () => void queryClient.invalidateQueries({ queryKey: key });
-  const uploads = usePhotoUploads(patientId, (n) => toast.show({ message: f.photos.saved(n) }));
+  const [reread, setReread] = useState(false);
+  const uploads = usePhotoUploads(patientId, (n) => {
+    toast.show({ message: f.photos.saved(n) });
+    setReread(true);
+  });
+  // New photos: read this person's faces again once the list has them (face recognition on).
+  const photoIds = member.photos.map((ph) => ph.id).join();
+  useEffect(() => {
+    if (reread && face) {
+      setReread(false);
+      face.reread(member);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photoIds, reread]);
+  const usedPhotos = new Set(face?.rows.filter((r) => r.member_id === member.id).map((r) => r.photo) ?? []);
 
   // Optimistic: the card shows the new name at once and goes back if the server refuses.
   const update = useMutation({
@@ -402,7 +439,7 @@ function MemberCard({
         />
       ) : (
         <div className="flex flex-wrap items-start gap-2">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-48 flex-1">
             <p className="text-lg font-semibold">
               {member.name} <span className="font-normal text-ink-muted">· {relationLabel(member.relation)}</span>
             </p>
@@ -421,6 +458,11 @@ function MemberCard({
         {member.photos.map((photo, i) => (
           <figure key={photo.id} className="group flex w-28 flex-col gap-1">
             <AuthedImage src={photo.url} alt={f.photos.alt(member.name, i + 1)} className="h-28 w-28 rounded-md object-cover" />
+            {face && (
+              <figcaption className={`text-xs leading-snug ${usedPhotos.has(photo.id) ? "text-success" : "text-ink-muted"}`}>
+                {faceNote(face.verdicts[photo.id], usedPhotos.has(photo.id))}
+              </figcaption>
+            )}
             <Button
               size="sm"
               variant="danger-quiet"
@@ -434,6 +476,12 @@ function MemberCard({
         ))}
         {uploads.job && <UploadPreview job={uploads.job} />}
       </div>
+      {face && member.photos.length > 0 && (
+        <p className="mt-2 text-ink-soft">
+          {f.faces.count(usedPhotos.size)}
+          {usedPhotos.size < 3 && <span className="text-accent-strong"> {f.faces.addMore(member.name, 3 - usedPhotos.size)}</span>}
+        </p>
+      )}
       {photosOn && member.photos.length === 0 && !uploads.job && (
         <p className="mt-2 text-accent-strong">
           {f.photos.addHint(patientFirstName, member.name)}
@@ -547,6 +595,34 @@ export function CaregiverFamily() {
   const [adding, setAdding] = useState(false);
   const none = family.isSuccess && family.data.length === 0;
 
+  // Face recognition (face-recognition): read the photos in this browser, store only face data.
+  const faceOn = patient?.face_enabled === true;
+  const faceRows = useQuery({ queryKey: ["faces", patientId], queryFn: () => listFaces(patientId), enabled: faceOn });
+  const [verdicts, setVerdicts] = useState<Record<string, PhotoVerdict>>({});
+  const [reading, setReading] = useState<number | null>(null);
+  const readFaces = useMutation({
+    mutationFn: async (members: FamilyMember[]) => {
+      const withPhotos = members.filter((m) => m.photos.length > 0);
+      const found: Record<string, PhotoVerdict> = {};
+      for (const [i, m] of withPhotos.entries()) {
+        Object.assign(found, await enrolMember(patientId, m, (x) => setReading((i + x) / withPhotos.length)));
+      }
+      return found;
+    },
+    onSuccess: (found) => {
+      setVerdicts((v) => ({ ...v, ...found }));
+      toast.show({ message: f.faces.done });
+    },
+    onError: () => toast.show({ tone: "error", message: f.faces.failed }),
+    onSettled: () => {
+      setReading(null);
+      void queryClient.invalidateQueries({ queryKey: ["faces", patientId] });
+    },
+  });
+  const face: FaceState | null = faceOn
+    ? { rows: faceRows.data ?? [], verdicts, reread: (m) => readFaces.mutate([m]) }
+    : null;
+
   const turnOnPhotos = useMutation({
     mutationFn: () => setElderConsent(patientId, "photos", true),
     onSuccess: () => {
@@ -588,6 +664,26 @@ export function CaregiverFamily() {
             {f.turnOnPhotos}
           </Button>
         </div>
+      )}
+
+      {faceOn && family.isSuccess && family.data.length > 0 && (
+        <section className="mb-6 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4" aria-labelledby="faces-title">
+          <h2 id="faces-title" className="flex items-center gap-2 text-lg font-semibold">
+            <ScanFace aria-hidden="true" className="size-5" />
+            {f.faces.title}
+          </h2>
+          <p className="text-ink-soft">{f.faces.intro}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="sm" icon={<ScanFace />} loading={readFaces.isPending} onClick={() => readFaces.mutate(family.data)}>
+              {f.faces.update}
+            </Button>
+            {reading !== null && (
+              <span role="status" className="text-ink-soft">
+                {f.faces.updating(Math.round(reading * 100))}
+              </span>
+            )}
+          </div>
+        </section>
       )}
 
       <section className="mb-6 rounded-lg border border-line bg-surface p-4" aria-labelledby="add-person-title">
@@ -649,7 +745,7 @@ export function CaregiverFamily() {
                 exit={{ opacity: 0 }}
                 transition={calm(DURATION.base)}
               >
-                <MemberCard patientId={patientId} patientFirstName={first} photosOn={photosOn} member={member} onDelete={deletePerson} />
+                <MemberCard patientId={patientId} patientFirstName={first} photosOn={photosOn} member={member} onDelete={deletePerson} face={face} />
               </motion.li>
             ))}
           </AnimatePresence>

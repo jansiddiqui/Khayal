@@ -27,6 +27,7 @@ const LAZY_PAGES = [
   () => import("../pages/admin/Admin"),
 ];
 beforeAll(async () => {
+  if (typeof window === "undefined") return; // plain Node tests render no pages
   await Promise.all(LAZY_PAGES.map((load) => load()));
 }, 60_000);
 
@@ -43,6 +44,9 @@ const READ_DEFAULTS: [RegExp, () => unknown][] = [
   [/^\/patients\/\d+\/(devices|consents|shares)$/, () => []],
   [/^\/games\/catalog$/, () => []],
   [/^\/caregiver\/glance$/, () => []],
+  // Family face recognition (face-recognition): off unless a test turns it on.
+  [/^\/patients\/\d+\/faces$/, () => []],
+  [/^\/me\/faces$/, () => ({ enabled: false, people: [] })],
 ];
 // Any other request no test mocked fails the test (after it runs), so a new unmocked call
 // shows up at once instead of quietly turning into a network error on a page.
@@ -110,7 +114,8 @@ globalThis.ResizeObserver = class {
 afterEach(() => {
   cleanup();
   resetTestAppConfig();
-  localStorage.clear();
+  // Tests in the plain Node environment (`// @vitest-environment node`) have no browser storage.
+  if (typeof localStorage !== "undefined") localStorage.clear();
   const calls = unmocked.splice(0);
   if (calls.length) throw new Error(`Unmocked API requests (mock them in the test): ${[...new Set(calls)].join(", ")}`);
 });

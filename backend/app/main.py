@@ -10,7 +10,7 @@ from app import config
 from app.background import start_background_tasks, mark_time
 from app.db import ensure_schema_current
 from app.services import system_state
-from app.routes import admin, alerts, auth, caregiver, demo, family, feedback, memories, mood, games, health, internal, invites, me, patients, reminders, speech, trends
+from app.routes import admin, alerts, auth, caregiver, demo, faces, family, feedback, memories, mood, games, health, internal, invites, me, patients, reminders, speech, trends
 
 
 def _setup_logging() -> None:
@@ -60,6 +60,7 @@ def create_app() -> FastAPI:
         reminders.router,
         alerts.router,
         family.router,
+        faces.router,
         speech.router,
         trends.router,
         demo.router,

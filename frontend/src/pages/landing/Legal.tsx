@@ -59,6 +59,7 @@ function Privacy({ email }: { email: string | null | undefined }) {
           <><b>How the elder uses Khayal:</b> game results (rounds, right or wrong, levels, how long they looked and how quickly they answered), reminders and whether they were marked done, and alerts we create from these.</>,
           <><b>Family members you add for “Who is this?”:</b> names, relations and notes, and their photos only if photos are on.</>,
           <><b>Voice recordings:</b> only if you turn on the weekly voice task. The elder describes a picture; we keep the recording and its length.</>,
+          <><b>Face data (face recognition):</b> only if you turn on face recognition for an elder. From each clear family photo with one face, your browser works out a short list of numbers that describes the face (an “embedding”); we store those numbers with the photo they came from. We never store a new picture of anyone’s face. Face data is biometric data, which we treat as sensitive.</>,
           <><b>Devices:</b> for each signed-in device of the elder, a short description of the browser (for example “Android phone · Chrome”) and when it was last used, so you can sign it out.</>,
           <><b>Consent records:</b> what was agreed, by whom, for whom, under which version of this policy, and when it was withdrawn.</>,
           <><b>Invite requests:</b> the name, email, role, city and message you send with “Request an invite”.</>,
@@ -75,7 +76,19 @@ function Privacy({ email }: { email: string | null | undefined }) {
           "To improve Khayal as a research project, using the same data only inside the team. We will ask separately before using anything in a publication, and anything published will not identify anyone.",
         ]}
       />
-      <p className="mt-3 leading-relaxed">We use your data only with your consent. You agree when you create your account; you agree for the elder when you add them; photos and voice recordings each need their own separate consent.</p>
+      <p className="mt-3 leading-relaxed">We use your data only with your consent. You agree when you create your account; you agree for the elder when you add them; photos, voice recordings and face recognition each need their own separate consent.</p>
+
+      <H2>4a. Face recognition (draft)</H2>
+      <List
+        items={[
+          "It is off unless you turn it on for an elder, and only while family photos are on.",
+          "When you turn it on, you confirm that the family members whose photos are used know about it and agreed, and that for anyone under 18 in the photos a parent or guardian agreed (the Digital Personal Data Protection Act, 2023 needs a parent’s consent for children’s data).",
+          "Face data is worked out on your own device from photos already in Khayal; the elder’s phone downloads only the numbers with names and relations.",
+          "When the elder uses the camera, the picture is looked at on their phone only. Camera pictures are never stored, uploaded or logged, and the camera stops when the screen is left.",
+          "It says a name only when it is very sure; otherwise it says it is not sure. It is a helper, not an identity check.",
+          "Deleting a photo or a person deletes their face data; turning face recognition or photos off deletes all of the elder’s face data straight away; “Export my data” includes it.",
+        ]}
+      />
 
       <H2>4. Consent for an elder</H2>
       <p className="mt-3 leading-relaxed">
@@ -103,7 +116,7 @@ function Privacy({ email }: { email: string | null | undefined }) {
       <List
         items={[
           "While your account exists. When you delete your account, we delete it and every elder no other family member looks after, with all their data and files, straight away.",
-          "Withdrawing photos or the voice task deletes those photos or recordings straight away.",
+          "Withdrawing photos or the voice task deletes those photos or recordings straight away. Withdrawing face recognition (or photos) deletes the elder’s face data straight away.",
           "Deleted data disappears from our backups within 8 weeks, as old backups are replaced.",
           "Invite requests are kept until the pilot ends, or deleted sooner if you ask.",
         ]}
@@ -114,7 +127,7 @@ function Privacy({ email }: { email: string | null | undefined }) {
         items={[
           <><b>See and take a copy:</b> Account → “Export my data” gives you everything as a file (photos and recordings included).</>,
           <><b>Correct:</b> change details in the app, or write to us.</>,
-          <><b>Withdraw consent:</b> turn photos or the voice task off on the elder's page (this deletes them); to withdraw everything, delete your account.</>,
+          <><b>Withdraw consent:</b> turn photos, face recognition or the voice task off on the elder's page (this deletes them); to withdraw everything, delete your account.</>,
           <><b>Delete:</b> Account → “Delete my account”.</>,
           <><b>Nominate:</b> you can name someone to use these rights for you if you cannot; write to us.</>,
           <><b>Complain:</b> write to our grievance contact, <Contact email={email} />. We aim to reply within 7 days. If you are not satisfied, you can approach the Data Protection Board of India.</>,

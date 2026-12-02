@@ -12,6 +12,7 @@ import {
   revokeShare,
   listElderConsents,
   setElderConsent,
+  listFaces,
   signOutAllDevices,
   uploadElderPhoto,
   type Patient,
@@ -133,6 +134,80 @@ function PhotosConsent({ patient }: { patient: Patient }) {
         </div>
       )}
       {toggle.isSuccess && toggle.data.deleted > 0 && <p className="text-calm">{t.elderPanels.privacy.deletedPhotos(toggle.data.deleted)}</p>}
+    </div>
+  );
+}
+
+/**
+ * Family face recognition (face-recognition): its own opt-in, only with photos on. Turning it on
+ * needs both confirmations (DPDP Act 2023: the pictured family members agreed, and a parent or
+ * guardian for anyone under 18); turning it off deletes every face embedding straight away.
+ */
+function FaceConsent({ patient }: { patient: Patient }) {
+  const queryClient = useQueryClient();
+  const P = t.elderPanels.privacy;
+  const [asking, setAsking] = useState<"on" | "off" | null>(null);
+  const [members, setMembers] = useState(false);
+  const [minors, setMinors] = useState(false);
+  const on = patient.face_enabled === true;
+  const rows = useQuery({ queryKey: ["faces", patient.id], queryFn: () => listFaces(patient.id), enabled: on });
+  const toggle = useMutation({
+    mutationFn: (granted: boolean) =>
+      setElderConsent(patient.id, "face", granted, granted ? { members_agreed: members, guardian_for_minors: minors } : undefined),
+    onSuccess: () => {
+      setAsking(null);
+      for (const key of [["patients"], ["faces", patient.id], ["consents", patient.id]]) void queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex items-center gap-3 font-medium">
+        <input
+          type="checkbox"
+          className="size-5 accent-brand"
+          checked={on}
+          disabled={toggle.isPending || (!on && !patient.photos_enabled)}
+          onChange={(e) => setAsking(e.target.checked ? "on" : "off")}
+        />
+        {P.face}
+      </label>
+      <p className="text-ink-muted">{P.faceIntro(patient.name)}</p>
+      {!patient.photos_enabled && !on && <p className="text-ink-muted">{P.faceNeedsPhotos}</p>}
+      {asking === "on" && (
+        <fieldset className="flex flex-col gap-2 rounded-md border border-brand bg-brand-soft p-3">
+          <legend className="sr-only">{P.faceConfirmTitle}</legend>
+          <p className="font-medium">{P.faceConfirmTitle}</p>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-brand" checked={members} onChange={(e) => setMembers(e.target.checked)} />
+            {P.faceConfirmMembers}
+          </label>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-brand" checked={minors} onChange={(e) => setMinors(e.target.checked)} />
+            {P.faceConfirmMinors}
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3 py-1 font-medium text-white disabled:opacity-50" disabled={!members || !minors || toggle.isPending} onClick={() => toggle.mutate(true)}>
+              {P.faceTurnOn}
+            </button>
+            <button type="button" className={button} onClick={() => setAsking(null)}>
+              {t.common.actions.cancel}
+            </button>
+          </div>
+        </fieldset>
+      )}
+      {asking === "off" && (
+        <div role="alertdialog" aria-label={P.face} className="flex flex-wrap items-center gap-3 rounded-md border border-danger bg-danger-soft p-3">
+          <p className="min-w-0 flex-1">{P.faceOff(patient.name, rows.data?.length ?? 0)}</p>
+          <button type="button" onClick={() => toggle.mutate(false)} className="rounded-md bg-danger px-3 py-1 font-medium text-white">
+            {P.turnOffDelete}
+          </button>
+          <button type="button" onClick={() => setAsking(null)} className="rounded-md border border-line-strong px-3 py-1">
+            {P.faceKeep}
+          </button>
+        </div>
+      )}
+      {toggle.isError && <p role="alert" className="text-danger">{serverDetail(toggle.error) ?? t.common.errors.saveFailed}</p>}
+      {toggle.isSuccess && (toggle.data.deleted > 0 ? <p className="text-calm">{P.faceDeleted(toggle.data.deleted)}</p> : on && <p className="text-calm">{P.faceNowOn}</p>)}
     </div>
   );
 }
@@ -262,6 +337,7 @@ export function PrivacyPanel({ patient }: { patient: Patient }) {
     <div className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-4">
       <ElderPhoto patient={patient} />
       <PhotosConsent patient={patient} />
+      <FaceConsent patient={patient} />
       <ResearchConsent patient={patient} />
       <Devices patient={patient} />
       <Shares patient={patient} />
