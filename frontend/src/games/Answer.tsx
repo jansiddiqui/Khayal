@@ -61,12 +61,15 @@ export function AnswerButton({
   state,
   onClick,
   icon,
+  narrow = false,
 }: {
   label: string;
   state: AnswerState;
   onClick: () => void;
   /** A picture beside the words (never instead of them). */
   icon?: ReactNode;
+  /** In a narrow column beside a picture (fit-667): less side padding, words may wrap; same 64px and text size. */
+  narrow?: boolean;
 }) {
   const look =
     state === "right"
@@ -82,7 +85,9 @@ export function AnswerButton({
       onClick={onClick}
       aria-pressed={state === "right" || state === "chosen" || undefined}
       disabled={state === "dim"}
-      className={`flex min-h-[64px] w-full items-center justify-center gap-3 rounded-2xl border-4 px-4 py-2 text-xl font-semibold shadow-lift sm:w-auto sm:min-w-72 ${look} ${pressable}`}
+      className={`flex min-h-[64px] w-full items-center justify-center gap-3 rounded-2xl border-4 py-2 text-xl font-semibold shadow-lift ${
+        narrow ? "px-1.5 text-center leading-tight" : "px-4 sm:w-auto sm:min-w-72"
+      } ${look} ${pressable}`}
     >
       {state === "right" && <Check aria-hidden="true" className="size-7 shrink-0 text-calm" />}
       {icon}

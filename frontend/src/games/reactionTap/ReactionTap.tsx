@@ -88,23 +88,26 @@ export function ReactionTapRound({ level, roundIndex, onComplete, rng = Math.ran
   useSpeakOnChange(circle === "tooEarly" ? t.tooEarly : roundIndex === 0 ? instructions : "");
 
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-4">
       <div className="self-stretch">
         <QuestionRow spoken={instructions}>
           <p className="text-2xl">{instructions}</p>
         </QuestionRow>
       </div>
+      {/* fit-667: the circle takes the space left on screen, between 12rem and 16rem. */}
+      <div className="flex min-h-48 w-full flex-1 items-center justify-center [container-type:size]">
       <button
         type="button"
         onClick={tap}
         onPointerDown={() => cue("tap")}
         aria-live="assertive"
         data-shape={circle === "red" ? "square" : "circle"}
-        className={`flex h-64 w-64 touch-manipulation flex-col items-center justify-center gap-2 border-8 text-3xl font-bold transition-transform duration-100 ease-calm active:scale-95 motion-reduce:active:scale-100 ${circleStyle[circle]}`}
+        className={`flex size-[clamp(12rem,min(100cqw,100cqh),16rem)] touch-manipulation flex-col items-center justify-center gap-2 border-8 text-3xl font-bold transition-transform duration-100 ease-calm active:scale-95 motion-reduce:active:scale-100 ${circleStyle[circle]}`}
       >
         {circle === "red" && <Hand aria-hidden="true" className="size-16" strokeWidth={2.5} />}
         {label}
       </button>
+      </div>
     </div>
   );
 }

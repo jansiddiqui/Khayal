@@ -72,7 +72,7 @@ function PayRound({ round, onComplete, practice = false }: RoundProps & { round:
   const answerPiece = slipped ? round.purse.find((p) => p.value === round.target)?.id : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <QuestionRow spoken={prompt}>
         <p className="text-xl font-semibold">{prompt}</p>
         {slipped && <p className="mt-1 text-lg text-brand-dark">{t.practiceHint(round.target)}</p>}
@@ -117,11 +117,13 @@ function PayRound({ round, onComplete, practice = false }: RoundProps & { round:
           ))}
         </div>
       </section>
+      {/* fit-667: Pay stays on screen. With many pieces (Market day level 8 on a 667px phone) the purse
+          needs a third row; Pay then sticks to the bottom instead of going below the fold. */}
       <button
         type="button"
         onClick={pay}
         disabled={counter.length === 0}
-        className={`mt-auto flex min-h-[64px] w-full items-center justify-center rounded-2xl border-4 border-brand bg-brand px-4 text-2xl font-bold text-white disabled:border-line-strong disabled:bg-sunken disabled:text-ink-soft ${pressable}`}
+        className={`sticky bottom-2 mt-auto flex min-h-[64px] shadow-lift w-full items-center justify-center rounded-2xl border-4 border-brand bg-brand px-4 text-2xl font-bold text-white disabled:border-line-strong disabled:bg-sunken disabled:text-ink-soft ${pressable}`}
       >
         {t.pay}
       </button>
@@ -156,7 +158,8 @@ function ChooseRound({ round, onComplete }: RoundProps & { round: Extract<Market
       {round.question === "change" && <NoteArt value={round.money} className="h-16 w-32" />}
       <div className="flex flex-col gap-3">
         {round.choices.map((c) => (
-          <AnswerButton key={c.key} label={label(c)} state={answerState(chosen, c.key)} onClick={() => choose(c.key, c.correct)} />
+          // fit-667: the two-item answers (level 10) are long; tighter lines keep all three on a 667px screen.
+          <AnswerButton key={c.key} label={label(c)} narrow={round.question !== "change"} state={answerState(chosen, c.key)} onClick={() => choose(c.key, c.correct)} />
         ))}
       </div>
     </div>

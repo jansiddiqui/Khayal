@@ -1,5 +1,5 @@
 import { Check, Clock } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { copy } from "../../copy";
 import { useSpeakOnChange } from "../../readAloud/ReadAloudContext";
 import { useFeedback } from "../../ui/feedback";
@@ -81,7 +81,7 @@ function SetRound({ round, onComplete }: RoundProps & { round: ClockRound }) {
       type="button"
       aria-pressed={moving === which}
       onClick={() => setMoving(which)}
-      className={`flex min-h-[64px] flex-1 items-center justify-center gap-2 rounded-2xl border-4 px-2 text-lg leading-tight font-bold ${pressable} ${
+      className={`flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl border-4 px-1.5 py-1 text-center text-lg leading-tight font-bold ${pressable} ${
         moving === which ? "border-brand bg-brand-soft text-brand-dark" : "border-line-strong bg-surface text-ink"
       }`}
     >
@@ -102,12 +102,16 @@ function SetRound({ round, onComplete }: RoundProps & { round: ClockRound }) {
           {step}
         </p>
       </QuestionRow>
-      <div className="mx-auto w-[min(17rem,32dvh)]">
-        <ClockFace face={round.face} hour={hour} minute={minute} label={t.clockLabel} onTapAngle={place} onStep={stepHand} />
-      </div>
-      <div className="flex gap-2">
-        {toggle("hour", t.shortHand)}
-        {toggle("minute", t.longHand)}
+      {/* fit-667: the clock takes the space left (never under 10rem, so its numbers stay 20px),
+          with the hand choices stacked beside it instead of a row of their own. */}
+      <div className="flex min-h-0 flex-1 items-center gap-2">
+        <ClockArea max="17rem">
+          <ClockFace face={round.face} hour={hour} minute={minute} label={t.clockLabel} onTapAngle={place} onStep={stepHand} />
+        </ClockArea>
+        <div className="flex w-[6.25rem] shrink-0 flex-col gap-2">
+          {toggle("hour", t.shortHand)}
+          {toggle("minute", t.longHand)}
+        </div>
       </div>
       <button
         type="button"
@@ -145,12 +149,15 @@ function ReadRound({ round, onComplete, practice = false, rng = Math.random }: R
         <p className="text-2xl font-semibold">{prompt}</p>
         {slipped && <p className="mt-1 text-xl text-brand-dark">{t.practiceHint(timeWords(answer))}</p>}
       </QuestionRow>
-      <div className="mx-auto w-[min(14rem,28dvh)]">
-        <ClockFace face={round.face} hour={round.time.h + round.time.m / 60} minute={round.time.m} label={t.clockShowing(timeWords(round.time))} />
-      </div>
-      <div className="flex flex-col gap-3">
+      {/* fit-667: the clock beside the 3 answers, sized to the space left (never under 10rem). */}
+      <div className="flex min-h-0 flex-1 items-center gap-2">
+        <ClockArea max="14rem">
+          <ClockFace face={round.face} hour={round.time.h + round.time.m / 60} minute={round.time.m} label={t.clockShowing(timeWords(round.time))} />
+        </ClockArea>
+        <div className="flex w-[6.25rem] shrink-0 flex-col gap-2">
         {choices.map((c) => (
           <AnswerButton
+            narrow
             key={digits(c)}
             label={timeWords(c)}
             state={slipped && same(c, answer) ? "right" : answerState(chosen, digits(c))}
@@ -164,7 +171,20 @@ function ReadRound({ round, onComplete, practice = false, rng = Math.random }: R
             }}
           />
         ))}
+        </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The clock's space (fit-667): a size container that fills what is left of the screen; the face is
+ * as big as fits, at most `max`, and never under 10rem (200px), where its numbers are 20px.
+ */
+function ClockArea({ max, children }: { max: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-[10rem] min-w-[10rem] flex-1 items-center justify-center self-stretch [container-type:size]">
+      <div style={{ width: `clamp(10rem, min(100cqw, 100cqh), ${max})` }}>{children}</div>
     </div>
   );
 }

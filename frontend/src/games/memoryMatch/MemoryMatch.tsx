@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { MemoryMatchDemo } from "../tutorial/demos";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useFeedback } from "../../ui/feedback";
 import { calm, DURATION, useLessMotion } from "../../ui/motion";
 import { BigButton } from "../../components/BigButton";
@@ -93,6 +93,9 @@ export function MemoryMatchRound({ level, onComplete, rng = Math.random }: Round
 
   const columns = boardColumns(deck.length);
   const rows = Math.ceil(deck.length / columns);
+  // fit-667: on short phones (under 700px tall) 18-20 cards take 5 columns of 4 rows (cards about
+  // 60px wide) instead of 4 columns of 5 rows, which would run under the button below.
+  const shortColumns = deck.length > 16 ? 5 : columns;
   // A 20px word does not fit a 4-column card on a phone, and words never go below 20px
   // (CLAUDE.md section 4): big boards show the picture alone; the word stays the card's name.
   const showWords = columns < 4;
@@ -106,12 +109,17 @@ export function MemoryMatchRound({ level, onComplete, rng = Math.random }: Round
       </QuestionRow>
       {/* The board takes the space that is left, so every card is on screen without scrolling. */}
       <div
+        data-memory-board
         className="grid min-h-0 flex-1 gap-2"
-        style={{
-          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${rows}, minmax(64px, 1fr))`,
-          maxHeight: `${rows * 9}rem`,
-        }}
+        style={
+          {
+            "--cols": columns,
+            "--rows": rows,
+            "--cols-short": shortColumns,
+            "--rows-short": Math.ceil(deck.length / shortColumns),
+            maxHeight: `${rows * 9}rem`,
+          } as CSSProperties
+        }
       >
         {deck.map((card, index) => {
           const faceUp = revealing || open.includes(index) || matched.has(index);

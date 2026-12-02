@@ -6,7 +6,7 @@ import { useFeedback } from "../../ui/feedback";
 import { QuestionRow } from "../QuestionRow";
 import { DemoTile, HandDemo } from "../tutorial/HandDemo";
 import type { GameDefinition, RoundProps } from "../types";
-import { buildTrail, MAX_ERRORS_FOR_CORRECT, medianGap, trailConfig, type Mark, type TrailItem } from "./logic";
+import { boardMinRem, buildTrail, MAX_ERRORS_FOR_CORRECT, medianGap, trailConfig, type Mark, type TrailItem } from "./logic";
 
 const t = copy.games.colourTrails;
 
@@ -68,14 +68,17 @@ export function ColourTrailsRound({ level, practice = false, onComplete, rng = M
   const showAnswer = practice && errors > 0 ? target?.id : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <QuestionRow spoken={lookFor ?? prompt}>
-        <p className="text-xl" aria-live="polite">
-          {lookFor ?? prompt}
+        {/* fit-667: the count follows the instruction on its last line when there is room. */}
+        <p className="text-xl">
+          <span aria-live="polite">{lookFor ?? prompt}</span>{" "}
+          <span className="inline-block font-semibold text-brand-dark">{t.joinedOf(joined.length, config.length)}</span>
         </p>
-        <p className="mt-1 text-xl font-semibold text-brand-dark">{t.joinedOf(joined.length, config.length)}</p>
       </QuestionRow>
-      <div className="relative min-h-[16rem] flex-1">
+      {/* fit-667: the board takes the space left, but never less than boardMinRem, so the 3rem marks
+          never touch. */}
+      <div className="relative flex-1" style={{ minHeight: `${boardMinRem(items.length)}rem` }}>
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
           {joined.slice(1).map((item, i) => {
             const from = joined[i]!;

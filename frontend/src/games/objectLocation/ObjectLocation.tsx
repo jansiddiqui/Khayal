@@ -1,5 +1,5 @@
 import { ArrowRight, Check, MapPin } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { copy } from "../../copy";
 import { useSpeakOnChange } from "../../readAloud/ReadAloudContext";
 import { useFeedback } from "../../ui/feedback";
@@ -148,9 +148,12 @@ export function ObjectLocationRound({ level, practice = false, onComplete, rng =
           <span className="text-2xl font-bold">{objectName(current)}</span>
         </div>
       )}
+      {/* fit-667: the boxes take the space left on screen: as big as fits, between 3.2rem (64px,
+          a full tap target) and 5.2rem. */}
+      <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
       <div
-        className="mx-auto grid gap-2.5"
-        style={{ gridTemplateColumns: `repeat(${config.cols}, 5.2rem)` }}
+        className="grid gap-2.5"
+        style={{ "--box": boxSize(config.cols, Math.ceil(config.boxes / config.cols)), gridTemplateColumns: `repeat(${config.cols}, var(--box))` } as CSSProperties}
         role="group"
         aria-label={copy.games.objectLocation.title}
       >
@@ -165,7 +168,7 @@ export function ObjectLocationRound({ level, practice = false, onComplete, rng =
               onClick={() => tapBox(box)}
               onAnimationEnd={() => setNudged((n) => (n === box ? null : n))}
               aria-label={inside ? t.boxWith(box + 1, objectName(inside)) : t.box(box + 1)}
-              className={`relative flex size-[5.2rem] items-center justify-center overflow-hidden rounded-2xl border-4 bg-surface shadow-lift ${pressable} ${
+              className={`relative flex size-[var(--box)] items-center justify-center overflow-hidden rounded-2xl border-4 bg-surface shadow-lift ${pressable} ${
                 isPlaced ? "border-calm" : inside ? "border-accent" : "border-brand"
               } ${nudged === box ? "gentle-nudge" : ""} ${answerBox === box ? "calm-glow ring-4 ring-accent-strong ring-offset-2 ring-offset-surface" : ""}`}
             >
@@ -178,6 +181,7 @@ export function ObjectLocationRound({ level, practice = false, onComplete, rng =
             </button>
           );
         })}
+      </div>
       </div>
       {phase.kind === "study" && (
         <button
@@ -205,6 +209,12 @@ export function ObjectLocationRound({ level, practice = false, onComplete, rng =
       )}
     </div>
   );
+}
+
+/** One box's size in a grid of cols × rows inside a size container (gap 2.5 = 0.625rem). */
+function boxSize(cols: number, rows: number): string {
+  const gap = 0.625;
+  return `clamp(3.2rem, min((100cqw - ${(cols - 1) * gap}rem) / ${cols}, (100cqh - ${(rows - 1) * gap}rem) / ${rows}), 5.2rem)`;
 }
 
 function ObjectLocationDemo() {

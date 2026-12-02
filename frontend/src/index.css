@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./theme.css";
 
+/* Short phones (under 700px tall, e.g. 375 x 667): the same breakpoint as the rules further down. */
+@custom-variant short-phone (@media (max-height: 700px));
+
 /* Patient-first defaults (CLAUDE.md section 4): base text 20px, high contrast. */
 html {
   font-size: 20px;
@@ -56,6 +59,30 @@ body {
   :root[lang="ur"] [data-patient-layout] a,
   :root[lang="ur"] [data-patient-layout] a * {
     line-height: 1.45;
+  }
+}
+
+/* Find the Pairs' board: rows of at least 64px. On short phones big boards take 5 columns (fit-667). */
+[data-memory-board] {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(64px, 1fr));
+}
+@media (max-height: 700px) {
+  [data-memory-board] {
+    grid-template-columns: repeat(var(--cols-short), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows-short), minmax(64px, 1fr));
+  }
+}
+
+/* Remember the Words' pick list: rows of at least 64px. On short phones 3 columns (fit-667), so 12
+   words take 4 rows instead of 6 and stay clear of "Show me again" and Done. */
+[data-pick-list] {
+  grid-template-rows: repeat(var(--rows), minmax(64px, 5rem));
+}
+@media (max-height: 700px) {
+  [data-pick-list] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows-short), minmax(64px, 5rem));
   }
 }
 
