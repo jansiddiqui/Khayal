@@ -43,6 +43,8 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     # Patients only: family photos (and the elder's own photo) need a separate opt-in.
     photos_enabled: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Family face recognition ("Use camera" on "Who is this?"): its own opt-in, only with photos on.
+    face_enabled: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Patients only: storage key of the elder's own photo (services/storage.py), if any.
     photo_key: Mapped[str | None] = mapped_column(String(200), default=None)
     # Patients only: the 4 levelled games tracked for decline (CLAUDE.md section 7, "Core set").
@@ -431,6 +433,9 @@ class ConsentKind(str, Enum):
     voice = "voice"
     # Round 2 batch 3: anonymised data of this elder may go into research exports (withdrawable).
     research = "research"
+    # Family face recognition (biometric): the pictured family members agreed, and a parent or
+    # guardian for anyone under 18. Withdrawing deletes every face embedding of the elder.
+    face = "face"
 
 
 class Consent(Base):
@@ -581,3 +586,25 @@ class MemoryEntry(Base):
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FaceEmbedding(Base):
+    """One family photo's face, as numbers (docs/vision/design.md section 3).
+
+    Computed in the caregiver's browser from a clear single-face photo; the server never sees a
+    face crop or runs a model. `vector` is float32 little-endian, unit length. Rows from another
+    `model` are ignored by the elder's phone until the caregiver updates the face data."""
+
+    __tablename__ = "face_embeddings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[int] = mapped_column(ForeignKey("family_members.id", ondelete="CASCADE"), index=True)
+    # The family photo's file name (FamilyMember.photo_paths).
+    photo: Mapped[str] = mapped_column(String(64))
+    model: Mapped[str] = mapped_column(String(80))
+    vector: Mapped[bytes] = mapped_column(LargeBinary)
+    # What the browser measured (face width, sharpness, brightness): shown to the caregiver.
+    quality: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+

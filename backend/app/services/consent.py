@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.models import Consent, ConsentKind, FamilyMember, SpeechSample, User
-from app.services import family, feedback, memories, speech, storage
+from app.services import faces, family, feedback, memories, speech, storage
 
 ELDER_BASES = ("elder_agreed", "legal_authority")
 
@@ -60,6 +60,8 @@ def set_photos(db: Session, caregiver: User, patient: User, enabled: bool, now: 
             patient.photo_key = None
             removed += 1
         removed += memories.withdraw_photos(db, patient.id)
+        # Face recognition is built from the photos: it ends with them (embeddings deleted).
+        removed += faces.turn_off(db, patient, now)
         patient.photos_enabled = False
         _withdraw(db, patient.id, ConsentKind.photos, now)
     db.commit()

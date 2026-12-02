@@ -1,7 +1,7 @@
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Camera, RotateCcw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
-import { listFamily, type FamilyMember, type FamilyPhoto } from "../../api/client";
+import { useNavigate, useSearchParams } from "react-router";
+import { getMyFaces, listFamily, type FamilyMember, type FamilyPhoto } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { AuthedImage } from "../../components/AuthedImage";
 import { BigButton } from "../../components/BigButton";
@@ -25,6 +25,11 @@ export function WhoIsThis() {
   const { state } = useAuth();
   const patientId = state.status === "authenticated" ? state.user.id : 0;
   const family = useQuery({ queryKey: ["family", patientId], queryFn: () => listFamily(patientId), enabled: patientId > 0 });
+  // "Use camera" (face-recognition): only when the family turned it on and someone has a usable face.
+  const faceOn = state.status === "authenticated" && state.user.face_enabled === true;
+  const faces = useQuery({ queryKey: ["myFaces"], queryFn: getMyFaces, enabled: faceOn });
+  const canUseCamera = faceOn && (faces.data?.people.length ?? 0) > 0;
+  const navigate = useNavigate();
   const { cue } = useFeedback();
   // The open photo is in the address (?photo=…), so the phone's Back button returns to the grid.
   const [params, setParams] = useSearchParams();
@@ -83,6 +88,9 @@ export function WhoIsThis() {
             {w.empty}
           </p>
         </Card>
+      )}
+      {canUseCamera && (
+        <BigButton label={w.camera.use} icon={<Camera />} onClick={() => navigate("/patient/who-is-this/camera")} />
       )}
       {tiles.length > 0 && (
         <>

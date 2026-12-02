@@ -32,7 +32,7 @@ The AI modules have **stable interfaces now and simple placeholder logic**. The 
 | Adaptive difficulty | **Real**, rule-based (section 6) | Contextual bandit / DQN |
 | Decline tracking | **Real**, rolling-baseline z-score (section 6) | LSTM/GRU |
 | Speech screening | Records and stores audio; returns placeholder score + `"model": "stub"` | Whisper + fine-tuned BERT |
-| Face recognition | Caregiver tags photos; patient picks from a photo grid (no ML) | FaceNet/ArcFace embeddings |
+| Face recognition | **Real, on the phone** (section 13): caregiver tags photos; the elder can also use the camera (YuNet + SFace in the browser, open-set, never a wrong name) | Larger or fine-tuned embedding models |
 | Emotion detection | Off by default; interface only | CNN on FER-2013 |
 
 Out of scope for the prototype: mobile app, MRI, real push notifications (use in-app notifications), deployment.
@@ -136,6 +136,7 @@ The caregiver UI can be a normal dense dashboard.
 - **AdminLog** (Round 2 batch 3): id, admin_id (nullable), admin_email, at, action, detail; **SystemState**: key, value, updated_at
 - **PatientEvent** (Round 2 batch 2): id, patient_id, actor_id (nullable), at, kind (`settings` | `reminder` | `family`), summary. Settings changes for the caregiver timeline.
 - **MoodCheckin** (Round 2 batch 4): id, patient_id, date (unique per patient), mood (`good` | `okay` | `not_so_good`, null = skipped), answered_at
+- **FaceEmbedding** (face-recognition): id, patient_id, member_id, photo (family photo file name), model (e.g. `sface-int8-2021dec+yunet-2023mar`), vector (float32 bytes, unit length), quality (JSON), created_at; **User.face_enabled** (separate opt-in, migration 0018)
 - **MemoryEntry** (Round 2 batch 4): id, patient_id, title, story, photo_paths (JSON, 1–5 shown to the elder), voice_path/voice_type/voice_ms (nullable), created_by, created_at, updated_at
 - **Alert**: id, patient_id, type (`decline` | `missed_reminders` | `speech_risk`), message, severity (`info` | `warning` | `critical`), created_at, acknowledged
 
@@ -306,6 +307,7 @@ Games v2 (`docs/games/research.md`; all levelled 1–10, 5 rounds, the same adap
 - `POST /feedback`, `POST /feedback/{id}/voice`; admin: `GET /admin/overview`, `/admin/health`, `/admin/feedback?status=`, `POST /admin/feedback/{id}/status`, `GET /admin/feedback/{id}/voice`, `/admin/users?q=&role=&kind=`, `/admin/log?action=`, `/admin/research-export` (Round 2 batch 3)
 - `PATCH /patients/{id}` takes `language`; `POST /me/voice-check` (elder's device; Round 2 batch 5)
 - `GET /me/games/more/all` ("See other games"); `PATCH /patients/{id}` takes `hidden_games` (more-games-rotation)
+- `GET /patients/{id}/faces`, `PUT /patients/{id}/family/{mid}/faces`, `GET /me/faces`; `POST /patients/{id}/consents` takes `kind: "face"` with `members_agreed` and `guardian_for_minors` (face-recognition)
 - `GET /me/mood/today`, `POST /me/mood`, `GET /patients/{id}/mood?days=`; `GET/POST /patients/{id}/memories`, `PUT/DELETE /patients/{id}/memories/{mid}`, `POST/GET/DELETE …/memories/{mid}/photos[/{photo}]`, `POST/GET/DELETE …/memories/{mid}/voice` (Round 2 batch 4)
 - `GET /caregiver/glance`, `GET /patients/{id}/insights`, `GET /patients/{id}/weekly`, `GET /patients/{id}/timeline?days=&kinds=`, `GET /patients/{id}/report?days=` (caregiver views, Round 2 batch 2)
 
@@ -532,4 +534,60 @@ Five batches, built one at a time, each on its own branch. Each batch ends with:
        - **Relations:** a son's and a daughter's children are told apart. The family page offers "Grandson (son's son)", "Grandson (daughter's son)", "Granddaughter (son's daughter)" and "Granddaughter (daughter's daughter)" (stored in English), shown as पोता / नाती, पोती / नातिन for Hindi caregivers. The elder hears "आपके नाती" / "آپ کے نواسے" and sees the relation word under each photo (Grandson, नाती, نواسا), never the stored English. Plain "Grandson" / "Granddaughter" stay valid for older records (caregiver Hindi: "पोता या नाती"; elder: पोता / پوتا as before) and are offered in the dropdown only when editing such a record.
        - **Core-games chips and festival names** on the caregiver page use the caregiver's own language, not the language of the phone the page is open on.
        - **Server reasons** for uploads and not-found records (e.g. "Photos must be 5 MB or smaller.") are shown in Hindi (`t.common.serverErrors`, `serverDetail` / `describeError` in `src/t.ts`); `test_messages.py` checks every reason the upload routes send has an entry. Other server reasons stay English.
+
+## 13. Family face recognition (decided, branch `face-recognition`; CSE471 computer-vision module)
+
+Design and decisions: `docs/vision/design.md` (approved with answers 1–5). Evaluation:
+`ml/results/face_eval.md`, `ml/results/face_speed.md`. Reference pipeline and the exact browser port spec:
+`ml/vision/README.md`.
+
+- **What the elder gets:** "Who is this?" shows a big "Use camera" button when face recognition is on and at least
+  one person has usable face data. The camera screen:
+  - live view with a face oval and one line of guidance;
+  - a result card spoken aloud ("This is Rahul, your grandson", in English, Hindi or Urdu), with "Again" and
+    "Back to the photos";
+  - nothing ends by itself.
+- **Models (decided):** YuNet 2023mar (MIT) and SFace 2021dec int8 (Apache-2.0), both from the OpenCV Zoo, run with
+  `onnxruntime-web` (MIT; approved) in the browser. No MediaPipe.
+  - The files are committed in `frontend/public/models/vision/` with their LICENSE files, and a test checks their
+    SHA-256.
+  - They are fetched only when the camera screen (or the caregiver's enrolment) needs them, with progress, cached in
+    Cache Storage.
+  - The runtime's wasm is served from our own site, never a CDN.
+- **Pipeline** (`frontend/src/vision/`):
+  - YuNet at its fixed 640×640 input (picture at the top left, black padding), the same decode and NMS as OpenCV;
+  - 5-point similarity alignment to 112×112;
+  - SFace → 128-d, L2-normalised.
+  - Parity with OpenCV is tested on the same input tensors (`parity.test.ts`).
+- **Never a wrong name** (`match.ts`, `settings.ts` = `ml/results/face_thresholds.json`, checked by a test):
+  - name a person only if their best cosine ≥ **0.495**, they lead the second-best person by ≥ **0.18**, and the
+    same person wins **3 of the last 4** good frames;
+  - otherwise "I'm not sure who this is. Try again, a little closer."
+  - One face at a time. Frames outside the quality limits get guidance: closer, more or less light, hold still,
+    look at the camera.
+  - LFW result: 98.3% named correctly with 3 photos per person, 0.000% members given a wrong name, 0.011% of
+    outsiders named.
+- **Enrolment** happens in the caregiver's browser from the existing family photos:
+  - exactly one clear face (stricter limits than camera frames);
+  - only the vectors are stored (`face_embeddings`), never a crop;
+  - each photo shows "Used for the camera" or why not (group photo, no clear face, blurry, too small, too dark,
+    turned away);
+  - "N clear photos for the camera", with a nudge to reach 3;
+  - a person is re-read automatically after new photos are uploaded.
+- **Privacy (DPDP Act 2023):**
+  - a separate, versioned opt-in ("Face recognition", off by default, only while photos are on) with two recorded
+    confirmations: the pictured family members agreed, and a parent or guardian agreed for anyone under 18;
+  - deleting a photo or person, withdrawing face recognition or photos, or deleting the account deletes the face
+    data straight away;
+  - included in "Export my data";
+  - camera frames are processed in memory only, never stored, uploaded or logged, and the camera stops when the
+    screen is left;
+  - privacy policy draft section 4a.
+- **Research comparisons in `ml/` only:** InsightFace buffalo_s (non-commercial research) and the SFace fp32 file.
+  They are downloaded into gitignored `ml/vision/weights/`, never committed or shipped, with licences cited in the
+  results. Fairness on South Asian faces is a stated limitation until RFW access arrives (Jan requested it).
+- **Speed (measured, `ml/results/face_speed.md`):** int8 is slow in onnxruntime-web: about 8.6 s per frame at 6×
+  CPU throttling (cheap phone), about 26 s to a name. fp32 is about 2.3 s per frame, about 7 s to a name.
+  **Open decision:** switch to fp32 (38.7 MB; thresholds T 0.490 / m 0.16 already evaluated) and/or enable
+  cross-origin isolation for threads.
 

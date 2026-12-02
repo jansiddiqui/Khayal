@@ -138,7 +138,7 @@ export const en = {
   },
   reminderTypes: { medicine: "Medicine", meal: "Meal", appointment: "Appointment", other: "Other" },
   mood: { good: "Good", okay: "Okay", not_so_good: "Not so good", skipped: "Skipped" },
-  consents: { photos: "Family photos", voice: "Voice task", elder_on_behalf: "Using Khayal", research: "Research" },
+  consents: { photos: "Family photos", voice: "Voice task", elder_on_behalf: "Using Khayal", research: "Research", face: "Face recognition" },
   languages: { en: "English", hi: "हिन्दी", ur: "اردو" },
   /** Lists of names: "A, B and C". */
   list: (items: readonly string[]) =>
@@ -248,7 +248,7 @@ export const hi: typeof en = {
   },
   reminderTypes: { medicine: "दवाई", meal: "खाना", appointment: "अपॉइंटमेंट", other: "अन्य" },
   mood: { good: "अच्छा", okay: "ठीक-ठाक", not_so_good: "ज़्यादा अच्छा नहीं", skipped: "छोड़ दिया" },
-  consents: { photos: "परिवार की फ़ोटो", voice: "आवाज़ वाला काम", elder_on_behalf: "ख़याल का इस्तेमाल", research: "रिसर्च" },
+  consents: { photos: "परिवार की फ़ोटो", voice: "आवाज़ वाला काम", elder_on_behalf: "ख़याल का इस्तेमाल", research: "रिसर्च", face: "चेहरा पहचानना" },
   languages: { en: "English", hi: "हिन्दी", ur: "اردو" },
   list: (items: readonly string[]) =>
     items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} और ${items[items.length - 1]}`,

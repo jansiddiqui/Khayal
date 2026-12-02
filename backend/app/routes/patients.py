@@ -19,7 +19,7 @@ from app.schemas import (
     ShareAcceptIn,
     ShareOut,
 )
-from app.services import auth, care, consent, core_games, decline, devices, elders, family, invites, pairing, today_games
+from app.services import auth, care, consent, core_games, decline, devices, elders, faces, family, invites, pairing, today_games
 from app.uploads import blocking, content_type, read_body
 
 LANGUAGE_NAMES = {"en": "English", "hi": "Hindi", "ur": "Urdu"}
@@ -139,6 +139,16 @@ def toggle_consent(patient_id: int, body: ConsentToggleIn, caregiver: CurrentCar
         # Nothing is deleted: the data stays in the app; later research exports leave them out.
         research.set_consent(db, caregiver, patient, body.granted, now)
         return ConsentToggleOut(patient=patient_out(patient), deleted=0)
+    if body.kind == "face":
+        # Its own biometric opt-in: needs photos on and both confirmations; withdrawing deletes
+        # every face embedding (services/faces.py).
+        try:
+            deleted = faces.set_consent(
+                db, caregiver, patient, body.granted, now, body.members_agreed, body.guardian_for_minors
+            )
+        except faces.FaceError as exc:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        return ConsentToggleOut(patient=patient_out(patient), deleted=deleted)
     setter = consent.set_photos if body.kind == "photos" else consent.set_voice
     deleted = setter(db, caregiver, patient, body.granted, now)
     return ConsentToggleOut(patient=patient_out(patient), deleted=deleted)

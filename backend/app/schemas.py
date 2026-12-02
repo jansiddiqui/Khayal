@@ -1,5 +1,5 @@
 from datetime import date, datetime, time, timezone
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -131,6 +131,8 @@ class UserOut(BaseModel):
     # Patients only: the separate opt-in for family photos (and the elder's own photo).
     photos_enabled: bool = False
     has_photo: bool = False
+    # Family face recognition (face-recognition): its own opt-in, only with photos on.
+    face_enabled: bool = False
     # Caregivers only: may open the admin page (KHAYAL_ADMIN_EMAILS).
     is_admin: bool = False
 
@@ -187,6 +189,8 @@ class PatientOut(BaseModel):
     voice_consent_at: datetime | None = None
     photos_enabled: bool = False
     has_photo: bool = False
+    # Family face recognition (face-recognition): its own opt-in, only with photos on.
+    face_enabled: bool = False
     # Round 2 batch 5: the language the elder's app shows, and what read-aloud found on their device.
     language: str = "en"
     voice_check: dict[str, str | None] | None = None
@@ -195,8 +199,12 @@ class PatientOut(BaseModel):
 
 
 class ConsentToggleIn(BaseModel):
-    kind: Literal["photos", "voice", "research"]
+    kind: Literal["photos", "voice", "research", "face"]
     granted: bool
+    # Face recognition only, when turning it on: the caregiver confirms the pictured family members
+    # agreed, and a parent or guardian agreed for anyone under 18 (DPDP Act 2023).
+    members_agreed: bool = False
+    guardian_for_minors: bool = False
 
 
 class ConsentToggleOut(BaseModel):
@@ -912,3 +920,51 @@ class VoiceCheckIn(BaseModel):
     lang: Literal["en", "hi", "ur"]
     voice: Annotated[str, StringConstraints(max_length=120)] | None = None
     using: Literal["en", "hi", "ur", "none"]
+
+
+# --- family face recognition (face-recognition) ---------------------------------------------
+
+
+class FaceIn(BaseModel):
+    # The family photo's file name (as in FamilyMember.photo_paths).
+    photo: Annotated[str, StringConstraints(max_length=64)]
+    # Unit-length embedding from the caregiver's browser.
+    vector: Annotated[list[float], Field(min_length=64, max_length=1024)]
+    quality: dict[str, float | int | str | bool] | None = None
+
+
+class MemberFacesIn(BaseModel):
+    model: Annotated[str, StringConstraints(max_length=80)]
+    faces: Annotated[list[FaceIn], Field(max_length=5)]
+
+
+class FaceRowOut(BaseModel):
+    """What the caregiver page shows per photo (no vectors)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    member_id: int
+    photo: str
+    model: str
+    quality: dict[str, Any] | None
+    created_at: datetime
+
+
+class FaceVectorOut(BaseModel):
+    model: str
+    vector: list[float]
+
+
+class FacePersonOut(BaseModel):
+    member_id: int
+    name: str
+    relation: str
+    faces: list[FaceVectorOut]
+
+
+class MyFacesOut(BaseModel):
+    """The elder's phone: who it can recognise. Empty while face recognition is off."""
+
+    enabled: bool
+    people: list[FacePersonOut]
+

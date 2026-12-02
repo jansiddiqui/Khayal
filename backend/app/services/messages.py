@@ -30,7 +30,7 @@ Param = str | int | list[str]
 Template = str | tuple[str, str]
 
 LANGUAGE_NAMES = {"en": "English", "hi": "Hindi", "ur": "Urdu"}
-CONSENT_NAMES = {"photos": "Family photos", "voice": "Voice task", "elder_on_behalf": "Using Khayal"}
+CONSENT_NAMES = {"photos": "Family photos", "voice": "Voice task", "elder_on_behalf": "Using Khayal", "face": "Face recognition"}
 MOOD_WORDS = {"good": "Good", "okay": "Okay", "not_so_good": "Not so good"}
 
 GROUPS = ("memory", "thinking", "orientation")
