@@ -28,6 +28,7 @@ import { useToast } from "../../ui/Toast";
 import { useUndoable } from "../../ui/undo";
 import { describeError, t } from "../../t";
 import { enrolMember, type PhotoVerdict } from "../../vision/enrol";
+import { MODEL_TAG } from "../../vision/loader";
 import { listFaces, type FaceRow } from "../../api/client";
 
 const f = t.family;
@@ -619,8 +620,12 @@ export function CaregiverFamily() {
       void queryClient.invalidateQueries({ queryKey: ["faces", patientId] });
     },
   });
+  // Only face data from the current model counts (face-fp32): older rows are never compared, so they
+  // are not shown as used, and a notice asks for one "Update face data".
+  const currentRows = (faceRows.data ?? []).filter((r) => r.model === MODEL_TAG);
+  const outdated = (faceRows.data ?? []).some((r) => r.model !== MODEL_TAG);
   const face: FaceState | null = faceOn
-    ? { rows: faceRows.data ?? [], verdicts, reread: (m) => readFaces.mutate([m]) }
+    ? { rows: currentRows, verdicts, reread: (m) => readFaces.mutate([m]) }
     : null;
 
   const turnOnPhotos = useMutation({
@@ -673,6 +678,11 @@ export function CaregiverFamily() {
             {f.faces.title}
           </h2>
           <p className="text-ink-soft">{f.faces.intro}</p>
+          {outdated && !readFaces.isPending && (
+            <p role="status" className="rounded-md border border-warning bg-warning-soft px-3 py-2 text-ink">
+              {f.faces.outdated}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button size="sm" icon={<ScanFace />} loading={readFaces.isPending} onClick={() => readFaces.mutate(family.data)}>
               {f.faces.update}

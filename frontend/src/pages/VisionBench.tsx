@@ -34,8 +34,9 @@ export function VisionBench() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const runs = Number(params.get("runs") ?? "20");
-    // ?embedder=fp32: the research fp32 SFace, served by the dev server from ml/vision/weights/ (vite.config.ts).
-    const embedder = params.get("embedder") === "fp32" ? "/models/vision-dev/face_recognition_sface_2021dec.onnx" : undefined;
+    // ?embedder=int8: the int8 SFace shipped before face-fp32, for comparison; served by the dev server
+    // from ml/vision/weights/ (vite.config.ts).
+    const embedder = params.get("embedder") === "int8" ? "/models/vision-dev/face_recognition_sface_2021dec_int8.onnx" : undefined;
     (async () => {
       const t0 = performance.now();
       const rt = await loadVision(undefined, embedder);

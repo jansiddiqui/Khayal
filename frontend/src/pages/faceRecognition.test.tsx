@@ -68,6 +68,16 @@ describe("face recognition: what the elder hears (docs/vision/design.md section 
     expect(screen.queryByRole("button", { name: c.use })).toBeNull();
   });
 
+  it("does not offer the camera with face data from an older model (face-fp32), which is never compared", async () => {
+    api.getMyFaces.mockResolvedValue({
+      enabled: true,
+      people: [{ member_id: 7, name: "Rahul", relation: "Grandson", faces: [{ model: "sface-int8-2021dec+yunet-2023mar", vector: [1] }] }],
+    });
+    renderWithProviders(<App />, { route: "/patient/who-is-this" });
+    expect(await screen.findByRole("button", { name: new RegExp(rahul.name) })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: c.use })).toBeNull();
+  });
+
   it("shows calm progress while the camera helper downloads, then asks to start the camera", async () => {
     api.getMyFaces.mockResolvedValue({ enabled: true, people: [] });
     let finish: (rt: loader.VisionRuntime) => void = () => undefined;

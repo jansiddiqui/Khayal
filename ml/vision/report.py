@@ -7,20 +7,20 @@ from typing import Any
 
 import numpy as np
 
-from ml.vision import batch, paths
+from ml.vision import batch, paths, stages
 from ml.vision.embed import MODELS
 
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e5e4df", "#fcfcfb"
 MODEL_COLOURS = {"sface_int8": "#2a78d6", "sface_fp32": "#eb6834", "mbf": "#1baf7a"}
 K_COLOURS = {1: "#86b6ef", 3: "#2a78d6", 5: "#184f95"}  # one hue, light -> dark (k is ordinal)
-SHIPPED_KEY = "sface_int8"
+SHIPPED_KEY = stages.SHIPPED
+SN = "SFace fp32"  # the shipped embedder, in prose
 SPEED_NOTE = (
-    "Measured single-threaded on this laptop (AMD Ryzen 5 5500U, onnxruntime 1.32.0 CPU): SFace **int8** takes "
-    "about **0.6 s per crop** in onnxruntime (almost all of it in QLinearConv) but 0.15 s in OpenCV's runtime; "
-    "SFace **fp32** takes about **0.07 s** in onnxruntime; YuNet at 640x640 about 0.05 s. onnxruntime-web's wasm "
-    "build is usually slower than native onnxruntime, so int8 may be too slow on a cheap phone while fp32 (38.7 MB "
-    "instead of 9.9 MB) is about 9x faster here and slightly more accurate. Measure both in the 6.5 benchmark "
-    "before choosing; the thresholds below are for int8 and must be re-chosen (same script) if fp32 ships."
+    "SFace **fp32** is shipped since face-fp32 (decided after `ml/results/face_speed.md`): in onnxruntime-web the int8 "
+    "file was much slower (its quantised convolutions are slow in the wasm build; about 11 s to a name on a "
+    "throttled cheap-phone profile against about 3 s for fp32), and fp32 is slightly more accurate. It is 38.7 MB "
+    "instead of 9.9 MB, downloaded once and cached. On this laptop (AMD Ryzen 5 5500U, onnxruntime 1.32.0 CPU) "
+    "fp32 takes about 0.07 s per crop, int8 about 0.6 s; YuNet at 640x640 about 0.05 s."
 )
 
 
@@ -77,10 +77,10 @@ def charts(ctx: dict[str, Any]) -> None:
     fig, ax = _fig()
     curves = ctx["curves"]
     for k in (1, 3, 5):
-        d, f = curves["sface_int8"][k]
-        ax.plot(np.maximum(f, 1e-5), d, color=K_COLOURS[k], linewidth=2, label=f"SFace int8, k = {k}")
+        d, f = curves[SHIPPED_KEY][k]
+        ax.plot(np.maximum(f, 1e-5), d, color=K_COLOURS[k], linewidth=2, label=f"{SN}, k = {k}")
     for m in models:
-        if m == "sface_int8":
+        if m == SHIPPED_KEY:
             continue
         d, f = curves[m][3]
         ax.plot(np.maximum(f, 1e-5), d, color=MODEL_COLOURS[m], linewidth=1.5, linestyle="--", label=f"{MODELS[m].label}, k = 3")
@@ -103,7 +103,7 @@ def charts(ctx: dict[str, Any]) -> None:
     ax.set_ylim(0, 1)
     ax.set_xlabel(f"Threshold T (margin m = {ctx['M']:.2f})", fontsize=9, color=MUTED)
     ax.set_ylabel("Share of family-member probes", fontsize=9, color=MUTED)
-    ax.set_title("SFace int8: what the threshold costs (test-half families)", fontsize=10, color=INK, loc="left")
+    ax.set_title(f"{SN}: what the threshold costs (test-half families)", fontsize=10, color=INK, loc="left")
     ax.legend(fontsize=8, frameon=False, loc="upper right")
     _save(fig, "threshold_tradeoff.png")
 
@@ -167,12 +167,12 @@ def write(ctx: dict[str, Any]) -> None:
       "Pipeline: YuNet 2023mar (score >= 0.6, NMS 0.3, 640x640 input) -> 5-point similarity alignment to 112x112 -> embedding -> cosine. "
       "Exact pre/post-processing and the browser port: `ml/vision/README.md`.")
     a("")
-    a("## Recommendation (SFace int8, the shipped model)")
+    a(f"## Recommendation ({SN}, the shipped model)")
     a("")
-    c = choice["sface_int8"]
-    cf0 = ctx["crossfit"]["sface_int8"]
+    c = choice[SHIPPED_KEY]
+    cf0 = ctx["crossfit"][SHIPPED_KEY]
     held = "val" if cf0["test"].t >= cf0["val"].t else "test"  # the half that did NOT set the stricter T
-    t3 = ctx["rec_rates"]["sface_int8"][held][3]
+    t3 = ctx["rec_rates"][SHIPPED_KEY][held][3]
     fr_rows = ctx["frame_rows"]
     gated = next(r for r in fr_rows if r["gate"])
     a(f"- **Threshold T = {T:.3f}** (cosine of L2-normalised embeddings; person score = max over that person's enrolled photos) "
@@ -190,7 +190,7 @@ def write(ctx: dict[str, Any]) -> None:
       f"brightness {enrol.min_brightness:.0f}-{enrol.max_brightness:.0f}, |yaw| <= {enrol.max_abs_yaw:.2f}, pitch {enrol.min_pitch:.2f}-{enrol.max_pitch:.2f}; "
       "exactly one face. Recommend 3 or more usable photos per person.")
     a("- All of these are in `ml/results/face_thresholds.json`. The OpenCV sample's 0.363 is far too loose for \"never a wrong name\" (table in 6.2).")
-    a(f"- **Speed warning.** {SPEED_NOTE}")
+    a(f"- **Speed and size.** {SPEED_NOTE}")
     a("")
 
     a("## 6.1 Verification on LFW (standard 6,000 pairs, 10 folds)")
@@ -262,7 +262,7 @@ def write(ctx: dict[str, Any]) -> None:
     a("")
     la = ctx["lookalikes"]
     tot = sum(la.values())
-    a(f"**Who gets a wrong name** (SFace int8, k = 3, all 50 families, recommended T and m): {tot} false accepts in total. "
+    a(f"**Who gets a wrong name** ({SN}, k = 3, all 50 families, recommended T and m): {tot} false accepts in total. "
       "The most frequent (probe's real identity -> name given):")
     a("")
     a("| Real person | Named as | Times |")
@@ -275,7 +275,7 @@ def write(ctx: dict[str, Any]) -> None:
       "The app should therefore encourage enrolling every regular visitor, so look-alikes compete with each other and the margin "
       "turns them into \"not sure\".")
     a("")
-    a("**Threshold sweep** (SFace int8, k = 3, both halves together, m as recommended), for choosing a stricter T later:")
+    a(f"**Threshold sweep** ({SN}, k = 3, both halves together, m as recommended), for choosing a stricter T later:")
     a("")
     a("| T | Named correctly | Not sure | Outsiders named | Wrong name |")
     a("|---|---|---|---|---|")
@@ -284,7 +284,7 @@ def write(ctx: dict[str, Any]) -> None:
     a("")
     oc = ctx["opencv_rates"][3]
     a("")
-    a(f"For comparison, SFace int8 at **OpenCV's sample threshold 0.363 with no margin** (k = 3): {pct(oc.correct)} named correctly but "
+    a(f"For comparison, {SN} at **OpenCV's sample threshold 0.363 with no margin** (k = 3): {pct(oc.correct)} named correctly but "
       f"**{pct(oc.wrong_name, 2)} of members given a wrong name and {pct(oc.unknown_named, 2)} of outsiders named**. That threshold was set "
       "for verification, not for never naming the wrong person.")
     a("")
@@ -295,7 +295,7 @@ def write(ctx: dict[str, Any]) -> None:
     a("### The 3-of-4-frames rule")
     a("")
     a("Each test probe (k = 3) was turned into 4 \"camera frames\" (independent jitter: shift up to 6 px, brightness x0.8-1.2, "
-      "Gaussian blur sigma 0-1, mild noise), each run through detection, alignment and SFace int8. A frame names a person under "
+      f"Gaussian blur sigma 0-1, mild noise), each run through detection, alignment and {SN}. A frame names a person under "
       "(T, m); the answer is a name only when the same person is named in at least 3 of the 4 frames.")
     a("")
     a("| Good-frame checks | Single frame: correct | Single frame: wrong name | Single frame: outsiders named | 3 of 4: correct | 3 of 4: wrong name | 3 of 4: outsiders named |")
@@ -310,12 +310,12 @@ def write(ctx: dict[str, Any]) -> None:
       "and its cost in \"not sure\" somewhat larger too.")
     a("")
 
-    a("## 6.3 Robustness (synthetic, SFace int8)")
+    a(f"## 6.3 Robustness (synthetic, {SN})")
     a("")
     a(f"The test half's probe pool ({len(ctx['test_pool']):,} images) under each condition, applied to the whole photo **before** "
       "detection. Enrolment photos stay clean (as in the app). Verification columns: each degraded member photo against that "
       "person's other clean photos (genuine) and 200 random other people's clean photos (impostor); balanced accuracy at the "
-      f"LFW 10-fold threshold ({ver['sface_int8'].threshold_mean:.3f}); TAR and FAR at T = {T:.3f}. Open-set columns: the test families "
+      f"LFW 10-fold threshold ({ver[SHIPPED_KEY].threshold_mean:.3f}); TAR and FAR at T = {T:.3f}. Open-set columns: the test families "
       f"with k = 3 at (T, m). \"Refused\" = no face found or a frame check failed (the safe outcome: the elder is asked to adjust). "
       "The robustness passes exist for the test half only, and the stricter (T, m) came from that half's families, so read the "
       "conditions against the clean row rather than as held-out absolute numbers.")
@@ -392,8 +392,8 @@ def write(ctx: dict[str, Any]) -> None:
       "family is probably **underestimated**. The margin m is the guard for this; consider a larger m if a pilot shows look-alike errors.")
     a("- Degradations are synthetic and applied to already-compressed 250x250 JPEGs; real phone frames differ.")
     a("- At 0.1%, the member wrong-name rate rests on a few thousand member probes per half (a handful of events), so it is a coarse estimate.")
-    a("- Embeddings for the large passes were computed with OpenCV's runtime for the int8 file (identical network and preprocessing; "
-      "cosine >= 0.9999 to onnxruntime on the same crop, checked in `ml/vision/test_vision.py`) because it is 4x faster on this CPU.")
+    a("- Embeddings: onnxruntime for the shipped fp32 file; for the int8 comparison, OpenCV's runtime (identical network and "
+      "preprocessing; cosine >= 0.9999 to onnxruntime on the same crop, checked in `ml/vision/test_vision.py`) because it is 4x faster on this CPU.")
     a("")
 
     a("## Licences and sources")

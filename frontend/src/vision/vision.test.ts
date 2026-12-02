@@ -16,7 +16,8 @@ describe("shipped model files (docs/vision/design.md section 8)", () => {
   const at = (file: string) => resolve(process.cwd(), "public/models/vision", file);
   it.each([
     ["face_detection_yunet_2023mar.onnx", "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4", "LICENSE-yunet.txt", "MIT License"],
-    ["face_recognition_sface_2021dec_int8.onnx", "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a", "LICENSE-sface.txt", "Apache License"],
+    // fp32 since face-fp32; the hash is OpenCV Zoo's own (its Git LFS pointer), checked on 2 December 2026.
+    ["face_recognition_sface_2021dec.onnx", "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79", "LICENSE-sface.txt", "Apache License"],
   ])("%s has the reviewed SHA-256 and its licence beside it", (file, sha256, licence, words) => {
     const bytes = readFileSync(at(file));
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(sha256);

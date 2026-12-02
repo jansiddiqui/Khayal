@@ -5,9 +5,9 @@ data/
 *.pt
 *.pth
 *.onnx
-# The two shipped face models are committed on purpose (approved; SHA-256 checked in src/vision/vision.test.ts).
+# The two shipped face models (YuNet, SFace fp32 since face-fp32) are committed on purpose (approved; SHA-256 checked in src/vision/vision.test.ts).
 !frontend/public/models/vision/face_detection_yunet_2023mar.onnx
-!frontend/public/models/vision/face_recognition_sface_2021dec_int8.onnx
+!frontend/public/models/vision/face_recognition_sface_2021dec.onnx
 *.ckpt
 *.h5
 

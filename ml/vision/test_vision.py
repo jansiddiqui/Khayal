@@ -95,7 +95,7 @@ def test_open_set_rule_needs_threshold_margin_and_agreement() -> None:
 def cv2():  # type: ignore[no-untyped-def]
     mod = pytest.importorskip("cv2")
     pytest.importorskip("onnxruntime")
-    if not paths.YUNET.exists() or not paths.SFACE_INT8.exists():
+    if not paths.YUNET.exists() or not paths.SFACE_FP32.exists():
         pytest.skip("shipped models not present")
     detect.quiet_cv2()
     return mod
@@ -120,17 +120,19 @@ def test_alignment_and_sface_match_opencv(cv2, path) -> None:  # type: ignore[no
     img = cv2.imread(str(path))
     face = detect.largest(detect.detect(img))
     assert face is not None
-    rec = cv2.FaceRecognizerSF.create(str(paths.SFACE_INT8), "")
+    rec = cv2.FaceRecognizerSF.create(str(paths.SFACE_FP32), "")
     ref_crop = rec.alignCrop(img, face.row)
     crop = align.align_crop(img, np.asarray(face.landmarks))
     diff = np.abs(ref_crop.astype(int) - crop.astype(int))
     assert diff.max() <= 1 and (diff > 0).mean() < 0.01
-    ours = embed.l2n(embed.embed(crop, "sface_int8")[0])
+    ours = embed.l2n(embed.embed(crop, "sface_fp32")[0])
     theirs = embed.l2n(rec.feature(ref_crop).ravel())
     assert float(ours @ theirs) >= 0.999
-    # the evaluation's fast path (OpenCV's runtime) gives the same embedding on the same crop
-    fast = embed.l2n(embed.embed(crop, "sface_int8", backend="cv2")[0])
-    assert float(ours @ fast) >= 0.9999
+    # the int8 comparison's fast path (OpenCV's runtime) gives the same embedding as onnxruntime on the same crop
+    if paths.SFACE_INT8.exists():
+        slow = embed.l2n(embed.embed(crop, "sface_int8")[0])
+        fast = embed.l2n(embed.embed(crop, "sface_int8", backend="cv2")[0])
+        assert float(slow @ fast) >= 0.9999
 
 
 def test_reference_json_is_current(cv2) -> None:  # type: ignore[no-untyped-def]
@@ -146,7 +148,7 @@ def test_reference_json_is_current(cv2) -> None:  # type: ignore[no-untyped-def]
             assert np.allclose(f.box, e["box"], atol=1e-3)
             assert np.allclose(f.landmarks, e["landmarks"], atol=1e-3)
         big = faces[entry["largest_face"]]
-        emb = embed.l2n(embed.embed(align.align_crop(img, np.asarray(big.landmarks)), "sface_int8")[0])
+        emb = embed.l2n(embed.embed(align.align_crop(img, np.asarray(big.landmarks)), "sface_fp32")[0])
         assert float(emb @ np.asarray(entry["embedding"])) > 0.99999
 
 
@@ -168,5 +170,5 @@ def test_parity_tensors_match_the_pipeline(cv2) -> None:  # type: ignore[no-unty
     # the rounded matrix in the JSON gives the same crop to within 1 grey level
     crop6 = cv2.warpAffine(img, np.asarray(ref["align_matrix"]), (112, 112), flags=cv2.INTER_LINEAR)
     assert np.abs(crop6.astype(int) - crop.astype(int)).max() <= 1
-    raw = embed.session("sface_int8").run(None, {"data": sin[None].astype(np.float32)})[0][0]
+    raw = embed.session("sface_fp32").run(None, {"data": sin[None].astype(np.float32)})[0][0]
     assert np.allclose(raw, ref["sface_output_raw"], atol=1e-4)

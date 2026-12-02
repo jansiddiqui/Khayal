@@ -8,6 +8,7 @@ import { copy } from "../copy";
 import { buildQuestion, buildWhoIsThisQuestion, canAskWhoIsThis } from "../games/dailyOrientation/logic";
 import { DailyOrientationRound } from "../games/dailyOrientation/DailyOrientation";
 import { renderWithProviders } from "../test/renderWithProviders";
+import { t } from "../t";
 import { photoProblem, pickPhotos } from "./caregiver/Family";
 
 vi.mock("../api/client", async (importOriginal) => {
@@ -24,6 +25,7 @@ vi.mock("../api/client", async (importOriginal) => {
     setElderConsent: vi.fn(),
     deleteFamilyPhoto: vi.fn(),
     fetchPhotoBlob: vi.fn(),
+    listFaces: vi.fn(),
   };
 });
 const api = vi.mocked(apiClient);
@@ -225,6 +227,17 @@ describe("caregiver family page", () => {
     await waitFor(() =>
       expect(api.createFamilyMember).toHaveBeenCalledWith(2, { name: "Raju", relation: "Neighbour", note: "Brings the newspaper." }),
     );
+  });
+
+  it("asks for one face-data update when the stored faces come from an older model (face-fp32)", async () => {
+    const withFace = { id: 2, name: "Kamala Devi", photos_enabled: true, face_enabled: true, has_photo: false, city: null, pinned_games: null, core_games: ["memory_match", "sequence_recall", "word_recall", "reaction_tap"] as GameType[], core_is_default: true, voice_task_enabled: false, voice_consent_at: null, cognitive_index: null, cognitive_status: "insufficient" as const };
+    api.listPatients.mockResolvedValue([withFace]);
+    api.listFaces.mockResolvedValue([{ member_id: 1, photo: rahul.photos[0]!.id, model: "sface-int8-2021dec+yunet-2023mar", quality: null, created_at: "" }]);
+    renderWithProviders(<App />, { route: "/caregiver/patients/2/family" });
+    expect(await screen.findByText(t.family.faces.outdated)).toBeInTheDocument();
+    const card = within(await screen.findByRole("listitem", { name: "Rahul" }));
+    expect(card.queryByText(t.family.faces.used)).toBeNull();
+    expect(card.getByText(t.family.faces.count(0))).toBeInTheDocument();
   });
 
   it("edits, deletes, and manages photos", async () => {

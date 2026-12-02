@@ -144,7 +144,7 @@ The caregiver UI can be a normal dense dashboard.
 - **AdminLog** (Round 2 batch 3): id, admin_id (nullable), admin_email, at, action, detail; **SystemState**: key, value, updated_at
 - **PatientEvent** (Round 2 batch 2): id, patient_id, actor_id (nullable), at, kind (`settings` | `reminder` | `family`), summary. Settings changes for the caregiver timeline.
 - **MoodCheckin** (Round 2 batch 4): id, patient_id, date (unique per patient), mood (`good` | `okay` | `not_so_good`, null = skipped), answered_at
-- **FaceEmbedding** (face-recognition): id, patient_id, member_id, photo (family photo file name), model (e.g. `sface-int8-2021dec+yunet-2023mar`), vector (float32 bytes, unit length), quality (JSON), created_at; **User.face_enabled** (separate opt-in, migration 0018)
+- **FaceEmbedding** (face-recognition): id, patient_id, member_id, photo (family photo file name), model (`sface-fp32-2021dec+yunet-2023mar` since face-fp32; rows from another model are never compared), vector (float32 bytes, unit length), quality (JSON), created_at; **User.face_enabled** (separate opt-in, migration 0018)
 - **MemoryEntry** (Round 2 batch 4): id, patient_id, title, story, photo_paths (JSON, 1–5 shown to the elder), voice_path/voice_type/voice_ms (nullable), created_by, created_at, updated_at
 - **Alert**: id, patient_id, type (`decline` | `missed_reminders` | `speech_risk`), message, severity (`info` | `warning` | `critical`), created_at, acknowledged
 
@@ -555,8 +555,8 @@ Design and decisions: `docs/vision/design.md` (approved with answers 1–5). Eva
   - a result card spoken aloud ("This is Rahul, your grandson", in English, Hindi or Urdu), with "Again" and
     "Back to the photos";
   - nothing ends by itself.
-- **Models (decided):** YuNet 2023mar (MIT) and SFace 2021dec int8 (Apache-2.0), both from the OpenCV Zoo, run with
-  `onnxruntime-web` (MIT; approved) in the browser. No MediaPipe.
+- **Models (decided):** YuNet 2023mar (MIT) and SFace 2021dec **fp32** (Apache-2.0; int8 until face-fp32), both from
+  the OpenCV Zoo, run with `onnxruntime-web` (MIT; approved) in the browser. No MediaPipe.
   - The files are committed in `frontend/public/models/vision/` with their LICENSE files, and a test checks their
     SHA-256.
   - They are fetched only when the camera screen (or the caregiver's enrolment) needs them, with progress, cached in
@@ -568,12 +568,12 @@ Design and decisions: `docs/vision/design.md` (approved with answers 1–5). Eva
   - SFace → 128-d, L2-normalised.
   - Parity with OpenCV is tested on the same input tensors (`parity.test.ts`).
 - **Never a wrong name** (`match.ts`, `settings.ts` = `ml/results/face_thresholds.json`, checked by a test):
-  - name a person only if their best cosine ≥ **0.495**, they lead the second-best person by ≥ **0.18**, and the
-    same person wins **3 of the last 4** good frames;
+  - name a person only if their best cosine ≥ **0.490**, they lead the second-best person by ≥ **0.16**, and the
+    same person wins **3 of the last 4** good frames (fp32; int8 had 0.495 / 0.18);
   - otherwise "I'm not sure who this is. Try again, a little closer."
   - One face at a time. Frames outside the quality limits get guidance: closer, more or less light, hold still,
     look at the camera.
-  - LFW result: 98.3% named correctly with 3 photos per person, 0.000% members given a wrong name, 0.011% of
+  - LFW result (fp32): 98.8% named correctly with 3 photos per person, 0.000% members given a wrong name, 0.007% of
     outsiders named.
 - **Enrolment** happens in the caregiver's browser from the existing family photos:
   - exactly one clear face (stricter limits than camera frames);
@@ -591,11 +591,19 @@ Design and decisions: `docs/vision/design.md` (approved with answers 1–5). Eva
   - camera frames are processed in memory only, never stored, uploaded or logged, and the camera stops when the
     screen is left;
   - privacy policy draft section 4a.
-- **Research comparisons in `ml/` only:** InsightFace buffalo_s (non-commercial research) and the SFace fp32 file.
+- **Research comparisons in `ml/` only:** InsightFace buffalo_s (non-commercial research) and the SFace int8 file.
   They are downloaded into gitignored `ml/vision/weights/`, never committed or shipped, with licences cited in the
   results. Fairness on South Asian faces is a stated limitation until RFW access arrives (Jan requested it).
-- **Speed (measured, `ml/results/face_speed.md`):** int8 is slow in onnxruntime-web: about 8.6 s per frame at 6×
-  CPU throttling (cheap phone), about 26 s to a name. fp32 is about 2.3 s per frame, about 7 s to a name.
-  **Open decision:** switch to fp32 (38.7 MB; thresholds T 0.490 / m 0.16 already evaluated) and/or enable
-  cross-origin isolation for threads.
+- **Speed (measured, `ml/results/face_speed.md`):** int8 is slow in onnxruntime-web. Re-measured on an idle laptop
+  at 6× CPU throttling (cheap phone): int8 about 3.6 s per frame, about 11 s to a name; fp32 about 1 s per frame,
+  about 3 s to a name. (The first measurement, 8.6 s vs 2.3 s, ran while the laptop was busy.)
+- **fp32 shipped (decided, branch `face-fp32`):**
+  - the 38.7 MB file is committed (SHA-256 = OpenCV Zoo's own, checked by a test); int8 moved to `ml/vision/weights/`
+    as a comparison;
+  - the evaluation was re-run with fp32 as the shipped model (T 0.490, m 0.16; frame sharpness ≥ 37; family photos
+    brightness ≥ 13);
+  - face data is tagged with its model. Rows from int8 are never compared: the elder's "Use camera" needs face data
+    from the current model, and the family page asks for one "Update face data", which replaces them;
+  - the browser cache moved to `khayal-vision-v2`, and the old one (with the int8 file) is deleted on first use.
+  - Still open: cross-origin isolation for multi-threaded wasm.
 

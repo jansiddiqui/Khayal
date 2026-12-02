@@ -39,7 +39,7 @@ def build(fixtures_dir: Path = paths.FIXTURES_DIR) -> dict[str, Any]:
     import cv2
 
     detect.quiet_cv2()
-    rec = cv2.FaceRecognizerSF.create(str(paths.SFACE_INT8), "")
+    rec = cv2.FaceRecognizerSF.create(str(paths.SFACE_FP32), "")
     images: list[dict[str, Any]] = []
     embs: dict[str, np.ndarray] = {}
     parity: dict[str, Any] = {}
@@ -61,7 +61,7 @@ def build(fixtures_dir: Path = paths.FIXTURES_DIR) -> dict[str, Any]:
             lm = np.asarray(big.landmarks, dtype=np.float32)
             m = align.similarity_matrix(lm)
             crop = align.align_crop(img, lm)
-            raw = embed.embed(crop, "sface_int8")[0]
+            raw = embed.embed(crop, "sface_fp32")[0]
             cvraw = rec.feature(rec.alignCrop(img, big.row)).ravel()
             cos_cv = float(embed.l2n(raw) @ embed.l2n(cvraw))
             assert cos_cv >= 0.999, (path.name, cos_cv)
@@ -103,7 +103,7 @@ def build(fixtures_dir: Path = paths.FIXTURES_DIR) -> dict[str, Any]:
     cos = {f"{a}|{b}": r6(embs[a] @ embs[b]) for i, a in enumerate(names) for b in names[i + 1 :]}
     return {
         "generated_by": "python -m ml.vision.fixtures (ml/.venv: onnxruntime 1.32.0, opencv-python 5.1.0.95)",
-        "models": {"detector": "face_detection_yunet_2023mar.onnx", "embedder": "face_recognition_sface_2021dec_int8.onnx"},
+        "models": {"detector": "face_detection_yunet_2023mar.onnx", "embedder": "face_recognition_sface_2021dec.onnx"},
         "detector_input": {
             "size": [detect.MODEL_SIZE, detect.MODEL_SIZE],
             "how": "scale the image down (never up) so its long side fits 640 (cv2 INTER_AREA), place it at the top-left of a 640x640 black canvas; the ONNX input is fixed at 1x3x640x640. Coordinates are divided by `scale` to get back to the image.",

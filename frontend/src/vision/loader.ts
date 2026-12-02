@@ -2,8 +2,8 @@
  * Loads the face models on first use (docs/vision/design.md sections 2 and 7).
  *
  * Nothing is fetched until the camera screen (or the caregiver's enrolment) needs it: the runtime
- * (onnxruntime-web, its SIMD wasm, about 14.8 MB) and the two models (YuNet 0.23 MB, SFace int8
- * 9.9 MB) are downloaded once with progress, kept in the browser's Cache Storage, and served from
+ * (onnxruntime-web, its SIMD wasm, about 14.8 MB) and the two models (YuNet 0.23 MB, SFace fp32
+ * 38.7 MB) are downloaded once with progress, kept in the browser's Cache Storage, and served from
  * our own site, never a CDN. Later visits start at once and work offline.
  */
 import type { InferenceSession } from "onnxruntime-web";
@@ -11,13 +11,17 @@ import type { InferenceSession } from "onnxruntime-web";
 /** The two shipped models (frontend/public/models/vision, with their LICENSE files). */
 export const MODEL_FILES = {
   detector: "/models/vision/face_detection_yunet_2023mar.onnx",
-  embedder: "/models/vision/face_recognition_sface_2021dec_int8.onnx",
+  // fp32 since face-fp32: about 5x faster than the int8 file in onnxruntime-web (ml/results/face_speed.md).
+  embedder: "/models/vision/face_recognition_sface_2021dec.onnx",
 } as const;
 
 /** Stored with every embedding: vectors from another model are never compared. */
-export const MODEL_TAG = "sface-int8-2021dec+yunet-2023mar";
+export const MODEL_TAG = "sface-fp32-2021dec+yunet-2023mar";
 
-const CACHE = "khayal-vision-v1";
+const CACHE = "khayal-vision-v2";
+/** Earlier caches (v1 held the int8 file): removed once, so a phone does not keep 25 MB it never uses. */
+const OLD_CACHES = ["khayal-vision-v1"];
+let oldCachesDropped = false;
 
 export interface VisionRuntime {
   ort: typeof import("onnxruntime-web/wasm");
@@ -29,6 +33,10 @@ export interface VisionRuntime {
 export async function fetchCached(url: string, onBytes: (loaded: number, total: number) => void): Promise<ArrayBuffer> {
   let cache: Cache | null = null;
   try {
+    if (typeof caches !== "undefined" && !oldCachesDropped) {
+      oldCachesDropped = true;
+      await Promise.all(OLD_CACHES.map((name) => caches.delete(name)));
+    }
     cache = typeof caches === "undefined" ? null : await caches.open(CACHE);
     const hit = await cache?.match(url);
     if (hit) {
@@ -80,7 +88,7 @@ export function loadVision(
   loading ??= (async () => {
     const ort = await import("onnxruntime-web/wasm");
     const { default: wasmUrl } = await import("onnxruntime-web/ort-wasm-simd-threaded.wasm?url");
-    const sizes = { wasm: 14_848_852, detector: 232_589, embedder: 9_896_933 };
+    const sizes = { wasm: 14_848_852, detector: 232_589, embedder: 38_696_353 };
     const loaded = { wasm: 0, detector: 0, embedder: 0 };
     const total = sizes.wasm + sizes.detector + sizes.embedder;
     const report = (key: keyof typeof loaded) => (n: number) => {
