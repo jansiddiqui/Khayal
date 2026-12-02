@@ -359,7 +359,7 @@ Migration 0014 adds the `system_state`, `feedback` and `admin_log` tables. Back 
 
 - **Turning it on:** the elder's page → privacy section → "Face recognition". It is a separate opt-in that needs
   photos on and two confirmations. Then use "Update face data" on the family page.
-- **The elder:** "Who is this?" → "Use camera". Models run in the browser (YuNet + SFace through `onnxruntime-web`),
+- **The elder:** "Who is this?" → "Use camera". Models run in the browser (YuNet + SFace fp32 through `onnxruntime-web`, about 54 MB with the runtime),
   loaded on first use and cached. Camera pictures never leave the phone.
 - **Code:** `frontend/src/vision/` (pipeline, matching, enrolment), `backend/app/services/faces.py` (vectors only),
   migration 0018.

@@ -1,8 +1,8 @@
 {
-  "model": "sface-int8-2021dec+yunet-2023mar",
+  "model": "sface-fp32-2021dec+yunet-2023mar",
   "match": {
-    "T": 0.495,
-    "m": 0.18,
+    "T": 0.49,
+    "m": 0.16,
     "frames_needed": 3,
     "frames_window": 4,
     "person_score": "max cosine over the person's enrolled embeddings (all L2-normalised)",
@@ -19,7 +19,7 @@
   },
   "frame_quality": {
     "min_eye_distance": 18.0,
-    "min_sharpness": 29.0,
+    "min_sharpness": 37.0,
     "min_brightness": 13.0,
     "max_brightness": 215.0,
     "max_abs_yaw": 0.29,
@@ -29,10 +29,10 @@
   "enrolment_quality": {
     "min_eye_distance": 40.0,
     "min_sharpness": 37.0,
-    "min_brightness": 41.0,
+    "min_brightness": 13.0,
     "max_brightness": 215.0,
     "max_abs_yaw": 0.29,
-    "min_pitch": 0.52,
+    "min_pitch": 0.51,
     "max_pitch": 0.64
   },
   "quality_definitions": "ml/vision/quality.py (eye distance in source px between YuNet eye points; sharpness = variance of the 3x3 Laplacian of the grey 112x112 aligned crop over its central 80x80; brightness = mean grey of the same region; yaw = (nose_x - eye_mid_x) / eye_distance after levelling the eyes; pitch = (nose_y - eye_y) / (mouth_y - eye_y))",

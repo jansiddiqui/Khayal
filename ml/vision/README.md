@@ -16,7 +16,7 @@ ml/.venv/Scripts/python -m pytest ml/vision               # parity tests (skip w
 |---|---|
 | `detect.py` | YuNet: letterbox, blob, hand-written decode + NMS (and `cv2.FaceDetectorYN` for comparison) |
 | `align.py` | OpenCV's similarity transform (Umeyama) to the 112x112 ArcFace template; `warpAffine` |
-| `embed.py` | SFace int8 / fp32 and InsightFace MBF through onnxruntime, each with its own preprocessing |
+| `embed.py` | SFace fp32 (shipped) / int8 and InsightFace MBF through onnxruntime, each with its own preprocessing |
 | `quality.py` | Face size, sharpness, brightness, yaw / pitch, and the refusal order |
 | `pipeline.py` | Image -> chosen face -> crop -> quality |
 | `openset.py` | Families, the T / m / 3-of-4 rule, open-set metrics |
@@ -147,7 +147,7 @@ image to check against.
   filtering differs slightly from OpenCV's fixed-point bilinear; expect a few grey levels of difference and an
   embedding cosine around 0.99+, not 1.0.
 
-### 3. SFace 2021dec (`face_recognition_sface_2021dec_int8.onnx`; fp32 is the same interface)
+### 3. SFace 2021dec (`face_recognition_sface_2021dec.onnx`, fp32, shipped since face-fp32; the int8 file has the same interface)
 
 - **Input:** name `data`, float32 `[1, 3, 112, 112]` (batch fixed at 1). Layout NCHW, channel order
   **R, G, B** (`blobFromImage(aligned, 1.0, Size(112,112), Scalar(0,0,0), swapRB=true, crop=false)`), raw
@@ -157,7 +157,8 @@ image to check against.
   Store and compare normalised vectors. OpenCV's sample uses cosine >= 0.363 for "same person"; we do not
   (see `ml/results/face_eval.md`).
 - **Speed (measured here, single thread, Ryzen 5 5500U):** int8 about 0.6 s per crop in onnxruntime (QLinearConv),
-  0.15 s in OpenCV; fp32 about 0.07 s in onnxruntime. Benchmark both in onnxruntime-web before choosing.
+  0.15 s in OpenCV; fp32 about 0.07 s in onnxruntime. In onnxruntime-web int8 was about 5x slower than fp32
+  (`ml/results/face_speed.md`), so fp32 is shipped.
 
 ### 4. InsightFace MBF (research comparison only, never shipped)
 
@@ -184,7 +185,7 @@ frames.
 ### 6. Fixture for the browser tests
 
 `frontend/src/vision/fixtures/reference.json` (`python -m ml.vision.fixtures`): per image the size, every
-detection at score >= 0.6 (image coordinates), the alignment matrix and the SFace int8 embedding of the largest
+detection at score >= 0.6 (image coordinates), the alignment matrix and the SFace fp32 embedding of the largest
 face (raw and normalised), and all pairwise cosines. Its `parity` section, for `sunita-williams-1.jpg`, gives the
 exact YuNet input (`parity/yunet-input.u8`, CHW BGR uint8, 640x640), the detections in input coordinates, the
 exact SFace input (`parity/sface-input.u8`, CHW RGB uint8, 112x112), the 2x3 matrix and the raw SFace output.

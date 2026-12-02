@@ -66,7 +66,7 @@ describe("parity with OpenCV (ml/vision/README.md)", () => {
   });
 
   it("SFace on the same aligned crop gives the same 128-d embedding", async () => {
-    const emb = await session("face_recognition_sface_2021dec_int8.onnx");
+    const emb = await session("face_recognition_sface_2021dec.onnx");
     const u8 = new Uint8Array(readFileSync(file("src/vision/fixtures/parity/sface-input.u8")));
     const out = await emb.run({ [emb.inputNames[0]!]: new ort.Tensor("float32", Float32Array.from(u8), [1, 3, 112, 112]) });
     const raw = out[emb.outputNames[0]!]!.data as Float32Array;

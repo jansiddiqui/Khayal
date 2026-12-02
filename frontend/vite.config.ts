@@ -7,18 +7,18 @@ import { createReadStream, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
-// Development only (face-recognition speed bench, `/__vision-bench?embedder=fp32`): the research fp32 SFace file,
+// Development only (face speed bench, `/__vision-bench?embedder=int8`): the int8 SFace file shipped before face-fp32,
 // served from the gitignored ml/vision/weights/ so it never lands in public/ or a production build.
 function visionDevModels(): Plugin {
-  const file = resolve(__dirname, "../ml/vision/weights/sface_fp32/face_recognition_sface_2021dec.onnx");
+  const file = resolve(__dirname, "../ml/vision/weights/sface_int8/face_recognition_sface_2021dec_int8.onnx");
   return {
     name: "khayal-vision-dev-models",
     apply: "serve",
     configureServer(server) {
-      server.middlewares.use("/models/vision-dev/face_recognition_sface_2021dec.onnx", (_req, res) => {
+      server.middlewares.use("/models/vision-dev/face_recognition_sface_2021dec_int8.onnx", (_req, res) => {
         if (!existsSync(file)) {
           res.statusCode = 404;
-          res.end("Run python -m ml.vision.download first.");
+          res.end("Run python -m ml.vision.download --only sface_int8 first.");
           return;
         }
         res.setHeader("Content-Type", "application/octet-stream");

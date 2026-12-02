@@ -489,7 +489,7 @@ def main() -> None:  # noqa: C901 (a report script, read top to bottom)
 
     enrol = outcome_thresholds(fq, fok, ENROL_SLACK, max(40.0, th.min_eye_distance), pose_ok)
     thresholds = {
-        "model": "sface-int8-2021dec+yunet-2023mar",
+        "model": "sface-fp32-2021dec+yunet-2023mar",
         "match": {
             "T": T,
             "m": M,

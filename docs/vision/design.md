@@ -343,8 +343,14 @@ Changes from the design:
   - Enrolment checks: ≥ 40 px, ≥ 37, 41–215, ≤ 0.29, 0.52–0.64.
   - The pose limits come from mostly frontal LFW faces; re-check them with real camera frames in the pilot.
 - **Speed** (`ml/results/face_speed.md`): SFace int8 is about 5× slower than fp32 in onnxruntime-web. On the 6×
-  throttled phone profile, one frame takes about 8.6 s (int8) vs 2.3 s (fp32). Switching to fp32 (38.7 MB) is an
-  open decision.
+  throttled phone profile, one frame took about 8.6 s (int8) vs 2.3 s (fp32); measured again on an idle laptop,
+  3.6 s vs 1.0 s (about 11 s vs 3 s to a name).
+- **fp32 shipped (decided after Step 2, branch `face-fp32`).** The 38.7 MB fp32 file replaces int8 in
+  `frontend/public/models/vision/` (hash = OpenCV Zoo's Git LFS hash, checked by a test); int8 is now a comparison
+  in `ml/vision/weights/`. The evaluation was re-run with fp32 as the shipped model: T = 0.490, m = 0.16; frame
+  sharpness ≥ 37 (was 29); family photos brightness 13–215 and pitch 0.51–0.64 (were 41 and 0.52); 98.8% named
+  correctly with 3 photos, no member given a wrong name, 0.007% of outsiders named. Face data made with int8 is
+  never compared: "Use camera" needs current face data, and the family page asks for one "Update face data".
 - **Look-alike relatives** (brothers in LFW) cause most of the remaining false accepts when only one of them is
   enrolled. The caregiver page encourages enrolling everyone who visits often, so look-alikes compete with each
   other and the margin gives "not sure".

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router";
 import { getMyFaces, listFamily, type FamilyMember, type FamilyPhoto } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
+import { MODEL_TAG } from "../../vision/loader";
 import { AuthedImage } from "../../components/AuthedImage";
 import { BigButton } from "../../components/BigButton";
 import { Card } from "../../components/Card";
@@ -28,7 +29,8 @@ export function WhoIsThis() {
   // "Use camera" (face-recognition): only when the family turned it on and someone has a usable face.
   const faceOn = state.status === "authenticated" && state.user.face_enabled === true;
   const faces = useQuery({ queryKey: ["myFaces"], queryFn: getMyFaces, enabled: faceOn });
-  const canUseCamera = faceOn && (faces.data?.people.length ?? 0) > 0;
+  // Face data from an older model is never compared (face-fp32), so it does not count.
+  const canUseCamera = faceOn && (faces.data?.people ?? []).some((p) => p.faces.some((f) => f.model === MODEL_TAG));
   const navigate = useNavigate();
   const { cue } = useFeedback();
   // The open photo is in the address (?photo=…), so the phone's Back button returns to the grid.

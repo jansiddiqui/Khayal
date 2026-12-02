@@ -5,7 +5,8 @@
 
 - LFW (original, not funnelled) through scikit-learn's checksum-pinned figshare mirror, into
   ml/vision/data/lfw_home (never the default ~/scikit_learn_data).
-- SFace fp32 (Apache-2.0, OpenCV Zoo) into ml/vision/weights/sface_fp32/.
+- SFace int8 (Apache-2.0, OpenCV Zoo; shipped before face-fp32, now a comparison) into ml/vision/weights/sface_int8/.
+  The shipped fp32 file is committed in frontend/public/models/vision/.
 - InsightFace buffalo_s (non-commercial research only); only w600k_mbf.onnx is kept, in
   ml/vision/weights/buffalo_s/. Nothing here is ever shipped or committed.
 """
@@ -21,9 +22,9 @@ from pathlib import Path
 
 from ml.vision import paths
 
-SFACE_FP32_URL = (
+SFACE_INT8_URL = (
     "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/"
-    "face_recognition_sface/face_recognition_sface_2021dec.onnx"
+    "face_recognition_sface/face_recognition_sface_2021dec_int8.onnx"
 )
 BUFFALO_S_URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_s.zip"
 
@@ -63,10 +64,10 @@ def lfw() -> Path:
     return Path(folder)
 
 
-def sface_fp32() -> Path:
-    if not paths.SFACE_FP32.exists():
-        _fetch(SFACE_FP32_URL, paths.SFACE_FP32)
-    return paths.SFACE_FP32
+def sface_int8() -> Path:
+    if not paths.SFACE_INT8.exists():
+        _fetch(SFACE_INT8_URL, paths.SFACE_INT8)
+    return paths.SFACE_INT8
 
 
 def mbf() -> Path:
@@ -86,9 +87,9 @@ def mbf() -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["lfw", "sface_fp32", "mbf"], default=None)
+    ap.add_argument("--only", choices=["lfw", "sface_int8", "mbf"], default=None)
     args = ap.parse_args()
-    jobs = {"lfw": lfw, "sface_fp32": sface_fp32, "mbf": mbf}
+    jobs = {"lfw": lfw, "sface_int8": sface_int8, "mbf": mbf}
     for name, job in jobs.items():
         if args.only in (None, name):
             out = job()

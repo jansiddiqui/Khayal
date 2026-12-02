@@ -1275,7 +1275,7 @@ Account (apart from its language choice), admin and sign-in stay English for now
 | `cg.family.member.deleted` | {name} deleted, with {photos} photos. | {name} हटा दिए गए, {photos} फ़ोटो के साथ। | draft |
 | `cg.family.member.deleteFailed` | Could not delete {name}. They are back in the list. | {name} को हटाया नहीं जा सका। वे फिर से सूची में हैं। | draft |
 | `cg.family.faces.title` | Face recognition | चेहरा पहचानना | draft |
-| `cg.family.faces.intro` | Clear photos with one face are used for "Use camera" on the elder's phone. Only the face data is stored; the photos stay where they are. | एक चेहरे वाली साफ़ फ़ोटो बुज़ुर्ग के फ़ोन पर "कैमरा चलाएँ" के लिए इस्तेमाल होती हैं। सिर्फ़ चेहरे का डेटा रखा जाता है; फ़ोटो जहाँ हैं, वहीं रहती हैं। | draft |
+| `cg.family.faces.intro` | Clear photos with one face are used for "Use camera" on the elder's phone. Only the face data is stored; the photos stay where they are. Add everyone who visits often, so relatives who look alike are not mixed up. | एक चेहरे वाली साफ़ फ़ोटो बुज़ुर्ग के फ़ोन पर "कैमरा चलाएँ" के लिए इस्तेमाल होती हैं। सिर्फ़ चेहरे का डेटा रखा जाता है; फ़ोटो जहाँ हैं, वहीं रहती हैं। जो भी अक्सर आते हैं, उन सबको जोड़ें, ताकि एक जैसे दिखने वाले रिश्तेदारों में गड़बड़ न हो। | draft |
 | `cg.family.faces.update` | Update face data | चेहरे का डेटा अपडेट करें | draft |
 | `cg.family.faces.updating` | Reading faces… {percent}% | चेहरे पढ़े जा रहे हैं… {percent}% | draft |
 | `cg.family.faces.done` | Face data updated. | चेहरे का डेटा अपडेट हो गया। | draft |
@@ -1291,6 +1291,7 @@ Account (apart from its language choice), admin and sign-in stay English for now
 | `cg.family.faces.turned` | Face turned away: not used for the camera | चेहरा दूसरी ओर: कैमरे के लिए इस्तेमाल नहीं | draft |
 | `cg.family.faces.count` | 2 clear photos for the camera | कैमरे के लिए 2 साफ़ फ़ोटो | draft |
 | `cg.family.faces.addMore` | Add 2 more clear photos of {name}'s face for the camera. | कैमरे के लिए {name} के चेहरे की 2 और साफ़ फ़ोटो जोड़ें। | draft |
+| `cg.family.faces.outdated` | The camera now reads faces in a faster way. Please tap "Update face data" once, so it can recognise everyone again. | कैमरा अब चेहरे ज़्यादा तेज़ी से पढ़ता है। एक बार "चेहरे का डेटा अपडेट करें" दबाएँ, ताकि वह फिर से सबको पहचान सके। | draft |
 | `cg.family.ui.loading` | Loading | लोड हो रहा है | draft |
 
 ## Caregiver: Memory book
@@ -1502,4 +1503,4 @@ Account (apart from its language choice), admin and sign-in stay English for now
 The demo, sign-in and sign-up stay English: they are for family members. Pairing is in the elder's language when it is opened
 from the family's link or QR code (?lang=), and English otherwise. Keys: `demo.*`, `login.*`, `register.*`.
 
-477 patient strings and 855 caregiver strings to review.
+477 patient strings and 856 caregiver strings to review.

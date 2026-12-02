@@ -90,6 +90,7 @@ export const en = {
     turned: "Face turned away: not used for the camera",
     count: (n: number) => `${n} clear photo${n === 1 ? "" : "s"} for the camera`,
     addMore: (name: string, n: number) => `Add ${n} more clear photo${n === 1 ? "" : "s"} of ${name}'s face for the camera.`,
+    outdated: "The camera now reads faces in a faster way. Please tap \"Update face data\" once, so it can recognise everyone again.",
   },
   ui: {
     loading: "Loading",
@@ -183,6 +184,7 @@ export const hi: typeof en = {
     turned: "चेहरा दूसरी ओर: कैमरे के लिए इस्तेमाल नहीं",
     count: (n: number) => `कैमरे के लिए ${n} साफ़ फ़ोटो`,
     addMore: (name: string, n: number) => `कैमरे के लिए ${name} के चेहरे की ${n} और साफ़ फ़ोटो जोड़ें।`,
+    outdated: "कैमरा अब चेहरे ज़्यादा तेज़ी से पढ़ता है। एक बार \"चेहरे का डेटा अपडेट करें\" दबाएँ, ताकि वह फिर से सबको पहचान सके।",
   },
   ui: {
     loading: "लोड हो रहा है",
